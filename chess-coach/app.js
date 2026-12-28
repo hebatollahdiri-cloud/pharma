@@ -5,7 +5,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const KEY = 'chess-coach-v1', TIME = 1100;
 
-  // ---- pieces, drawn here: one shape, one shaded half, a few details
+  // ---- pieces, drawn here: flat, thin line, a few details
   const base = '<path class="o" d="M10 39h28a3 3 0 0 1 3 3v3H7v-3a3 3 0 0 1 3-3z"/>';
   const SHAPE = [null,
     ['M24 7a8 8 0 0 1 5 14.200c0 8 3 11 6 17.800H13c3-6.800 6-9.800 6-17.800A8 8 0 0 1 24 7z', ''],
@@ -14,10 +14,10 @@
     ['M11 7h6v4h4V7h6v4h4V7h6v11l-5 4v10l4 7H12l4-7V22l-5-4z', '<path class="l" d="M16 22h16M16 32h16"/>'],
     ['M24 5a3 3 0 0 1 1.500 5.500L31 21l5-9.500a3 3 0 1 1 4 1.500l-6 19 2 7H12l2-7-6-19a3 3 0 1 1 4-1.500L17 21l5.500-10.500A3 3 0 0 1 24 5z', '<path class="l" d="M14 32h20"/>'],
     ['M22 2h4v4h4v4h-4v5c7-5 16-2 16 5 0 5-5 8-7 13l1 6H12l1-6c-2-5-7-8-7-13 0-7 9-10 16-5v-5h-4V6h4z', '<path class="l" d="M13 33h22M24 17v11"/>']];
-  $('defs').innerHTML = SHAPE.map((s, i) => s && `<clipPath id="h${i}"><path d="M27 0h21v48H27z"/></clipPath>` + [1, -1].map(c => {
-    const [fill, edge, det, sh] = c > 0 ? ['#fff', '#1d1a3d', '#1d1a3d', '#c9c4fa'] : ['#2b2759', '#12102b', '#ffd95e', '#17143a'];
-    const paint = x => x.replace(/class="o"/g, `fill="${fill}" stroke="${edge}" stroke-width="2.400" stroke-linejoin="round"`).replace(/class="d"/g, `fill="${det}"`).replace(/class="l"/g, `fill="none" stroke="${det}" stroke-width="2" stroke-linecap="round"`);
-    return `<symbol id="p${c * i}" viewBox="0 0 48 48">${paint(`<path class="o" d="${s[0]}"/>`)}<path d="${s[0]}" fill="${sh}" clip-path="url(#h${i})"/><path d="${s[0]}" fill="none" stroke="${edge}" stroke-width="2.400" stroke-linejoin="round"/>${paint(s[1] + base)}</symbol>`;
+  $('defs').innerHTML = SHAPE.map((s, i) => s && [1, -1].map(c => {
+    const [fill, edge, det] = c > 0 ? ['#fff', '#1b1a26', '#1b1a26'] : ['#1b1a26', '#1b1a26', '#fff'];
+    const paint = x => x.replace(/class="o"/g, `fill="${fill}" stroke="${edge}" stroke-width="1.800" stroke-linejoin="round"`).replace(/class="d"/g, `fill="${det}"`).replace(/class="l"/g, `fill="none" stroke="${det}" stroke-width="1.600" stroke-linecap="round"`);
+    return `<symbol id="p${c * i}" viewBox="0 0 48 48">${paint(`<path class="o" d="${s[0]}"/>${s[1]}${base}`)}</symbol>`;
   }).join('')).join('');
   const art = p => `<svg viewBox="0 0 48 48"><use href="#p${p}"/></svg>`;
 
@@ -130,8 +130,8 @@
     if (can && help && a && sel < 0 && a.moves[pick]) {
       const m = a.moves[pick].m, xy = s => flipped ? [7.5 - (s & 7), (s >> 4) + .5] : [(s & 7) + .5, 7.5 - (s >> 4)];
       const [x, y] = xy(E.from(m)), [u, v] = xy(E.to(m)), L = Math.hypot(u - x, v - y), dx = (u - x) / L, dy = (v - y) / L, ex = u - dx * .5, ey = v - dy * .5;
-      const d = `M${x + dx * .3} ${y + dy * .3}L${ex} ${ey}`, t = `${u - dx * .08},${v - dy * .08} ${ex - dy * .24},${ey + dx * .24} ${ex + dy * .24},${ey - dx * .24}`;
-      ar = `<g opacity=".88"><path d="${d}" stroke="#fff" stroke-width=".24"/><polygon points="${t}" fill="#e8384f" stroke="#fff" stroke-width=".09" stroke-linejoin="round"/><path d="${d}" stroke="#e8384f" stroke-width=".15"/></g>`;
+      const d = `M${x + dx * .3} ${y + dy * .3}L${ex} ${ey}`, t = `${u - dx * .08},${v - dy * .08} ${ex - dy * .18},${ey + dx * .18} ${ex + dy * .18},${ey - dx * .18}`;
+      ar = `<g opacity=".85"><path d="${d}" stroke="#5b50d6" stroke-width=".11"/><polygon points="${t}" fill="#5b50d6"/></g>`;
     }
     $('arrow').innerHTML = ar;
   }
@@ -158,16 +158,18 @@
   function drawPanel() {
     const n = view === null ? here() : view; goTo(n);
     const info = G.info, over = overText(); let h = '';
-    const verdict = (i, who) => `<p><span class="tag ${i.q}">${C.LABEL[i.q]}</span>${i.drop >= 5 ? ` <span class="note">cost ${Math.round(i.drop)} points of winning chance</span>` : ''}</p><p>${who}${esc(i.text)}</p>`;
+    const verdict = (i, who) => `<p><span class="tag ${i.q}">${C.LABEL[i.q]}</span>${i.drop >= 5 ? ` <span class="note">−${Math.round(i.drop)} points</span>` : ''}</p><p>${who}${esc(i.text)}</p>`;
     if (view !== null) {
       h = n ? `<p class="note">Move ${Math.ceil(n / 2)}, ${sideName(info[n - 1].side)}</p>` + verdict(info[n - 1], '') : '<p>The starting position.</p>';
-      h += `<div class="row"><button class="btn" data-do="live">Back to the game</button></div>`;
+      h += `<div class="row"><button class="btn line" data-do="live">Back to the game</button></div>`;
     } else {
       if (over) h += `<h2>${over}</h2>`;
       const mine = n && (friend() ? info[n - 1] : info[n - 1].side === G.me ? info[n - 1] : info[n - 2]), opp = !friend() && n && info[n - 1].side !== G.me ? info[n - 1] : null;
-      if (mine) { h += verdict(mine, friend() ? `${sideName(mine.side)}: ` : 'You: '); if (slip(mine)) h += `<div class="row"><button class="btn" data-do="retry">Take back and try again</button></div>`; }
-      if (opp) h += slip(opp) ? `<p><b>Your opponent slipped.</b> ${esc(opp.text)}</p>` : `<p><b>Your opponent:</b> ${esc(opp.text)}</p>`;
-      if (!n) h += `<p>${esc(C.PRACTICE.find(p => p.id === G.start).goal)}</p><p class="note">Tap a piece to see where it can go and your chance to win on each square.</p>`;
+      if (mine) { h += verdict(mine, friend() ? `${sideName(mine.side)}: ` : ''); if (slip(mine)) h += `<div class="row"><button class="btn line" data-do="retry">Take back and try again</button></div>`; }
+      const op = G.start === 'full' && C.opening(info.map(x => x.san)), was = n > 1 && C.opening(info.slice(0, friend() ? n - 1 : Math.max(0, n - 2)).map(x => x.san));
+      if (op && op !== was) h += `<p class="note">${esc(op.name)}: ${esc(op.idea)}</p>`;
+      if (opp) h += slip(opp) ? `<p><b>Your opponent slipped.</b> ${esc(opp.text)}</p>` : `<p class="note">Opponent: ${esc(opp.text)}</p>`;
+      if (!n) h += `<p>${esc(C.PRACTICE.find(p => p.id === G.start).goal)}</p><p class="note">Tap a piece to see your chance to win on every square it can reach. Red means a mistake.</p>`;
       if (levelBusy !== null) h += '<p class="note">Checking your move…</p>';
       if (!over && human()) {
         if (E.inCheck()) h += '<p class="warn"><b>You are in check.</b> Move the king, block, or capture the attacker.</p>';
@@ -179,7 +181,7 @@
           if (w.length && best < 29000) h += `<p><b>Chance:</b> there is a ${C.nm(E.at(w[0].t) || 1)} to win on ${E.name(w[0].t)}.</p>`;
         }
       }
-      if (sel >= 0) h = `<p><b>${C.cap(C.nm(E.at(sel)))}${C.WORTH[Math.abs(E.at(sel))] ? `, worth ${C.WORTH[Math.abs(E.at(sel))]} point${Math.abs(E.at(sel)) > 1 ? 's' : ''}` : ''}</b></p><p>${C.HOW[Math.abs(E.at(sel))]}</p>${G.hints === '1' || asked ? '<p class="note">The number on each square is your chance to win if you move there. Red squares are mistakes.</p>' : ''}`;
+      if (sel >= 0) h = `<h2>${C.cap(C.nm(E.at(sel)))}${C.WORTH[Math.abs(E.at(sel))] ? `, worth ${C.WORTH[Math.abs(E.at(sel))]} point${Math.abs(E.at(sel)) > 1 ? 's' : ''}` : ''}</h2><p>${C.HOW[Math.abs(E.at(sel))]}</p>`;
       if (over) h += '<div class="row"><button class="btn hot" data-do="new">Play again</button></div>';
     }
     if (h !== shown) { $('bubble').innerHTML = h; shown = h; }
@@ -188,23 +190,24 @@
     const T = $('tips'), a = an[n]; T.hidden = view !== null || !!over;
     if (!T.hidden) {
       const who = friend() ? `${sideName(E.side)} to move` : 'Your best moves';
-      if (!human()) T.innerHTML = '<h2>Your opponent is thinking…</h2><p class="note">Try to guess the reply before it comes.</p>';
-      else if (G.hints !== '1' && !asked) T.innerHTML = `<h2>${friend() ? who : 'Your move'}</h2><p class="note">Look for checks, captures and threats first.</p><div class="row"><button class="btn" data-do="ask">Show the best moves</button></div>`;
+      if (!human()) T.innerHTML = '<h2>Opponent is thinking…</h2>';
+      else if (G.hints !== '1' && !asked) T.innerHTML = `<h2>${friend() ? who : 'Your move'}</h2><p class="note">Look for checks, captures and threats first.</p><div class="row"><button class="btn line" data-do="ask">Show the best moves</button></div>`;
       else if (!a) T.innerHTML = '<h2>Looking at every move…</h2>';
       else T.innerHTML = `<h2>${who}</h2>` + a.moves.slice(0, 3).map((x, i) => {
         const c = C.chance(x.s, E.canWin(E.side), E.canWin(-E.side)), s = seq(x.pv);
-        return `<button class="tip" id="tip${i}" data-tip="${i}" aria-pressed="${i === pick}"><strong>${esc(s[0])} <small>${C.plain(x.m)}</small></strong><em>${pct(c.w)}% win</em><span>${C.cap(esc(C.why(x.m, x.s, early())))}.${i === pick && s.length > 1 ? ` <span class="note">Likely next: ${esc(s.slice(1).join(', '))}</span>` : ''}</span></button>`;
+        return `<button class="tip" id="tip${i}" data-tip="${i}" aria-pressed="${i === pick}"><strong>${esc(s[0])} <small>${C.plain(x.m)}</small></strong><em>${pct(c.w)}%</em>${i !== pick ? '' : `<span>${C.cap(esc(C.why(x.m, x.s, early())))}.${s.length > 1 ? ` <span class="note">Likely next: ${esc(s.slice(1, 4).join(', '))}</span>` : ''}</span>`}</button>`;
       }).join('') + (a.moves.length > 1 && a.moves[1] && C.grade(a, a.moves[1].m).drop >= 10 ? '<p class="note">Only the first one really works here.</p>' : '');
     }
 
     // chance bar
     const c = G.ch[n] || G.ch[n - 1] || { w: 44, d: 12, l: 44 }, v = [pct(c.w), 0, pct(c.l)]; v[1] = 100 - v[0] - v[2];
-    $('k1').textContent = friend() ? 'White wins' : 'You win'; $('k3').textContent = friend() ? 'Black wins' : 'You lose';
-    [...$('bar').children].forEach((d, i) => { d.style.flexBasis = v[i] + '%'; d.textContent = v[i] >= 9 ? v[i] + '%' : ''; });
-    $('bar').setAttribute('aria-label', `${$('k1').textContent} ${v[0]}%, draw ${v[1]}%, ${$('k3').textContent.toLowerCase()} ${v[2]}%`);
+    const [won, lost] = friend() ? ['White wins', 'Black wins'] : ['to win', 'lose'];
+    $('k1').innerHTML = `<strong>${v[0]}%</strong>${won}`; $('k3').textContent = `${v[1]}% draw · ${v[2]}% ${lost}`;
+    [...$('bar').children].forEach((d, i) => { if (i < 2) d.style.flexBasis = v[i] + '%'; });
+    $('bar').setAttribute('aria-label', `${v[0]}% ${won}, ${v[1]}% draw, ${v[2]}% ${lost}`);
 
     // history
-    $('log').hidden = !here(); $('gt').textContent = friend() ? 'White’s winning chance, move by move' : 'Your winning chance, move by move';
+    $('log').hidden = !here(); $('gt').textContent = friend() ? 'White’s chances so far' : 'Your chances so far';
     const keep = $('graph').scrollLeft;
     $('graph').innerHTML = info.map((x, i) => { const k = G.ch[i + 1]; return k ? `<button class="${friend() || x.side === G.me ? x.q : ''}" data-ply="${i + 1}" aria-current="${view === i + 1}" aria-label="${esc(x.san)}, ${pct(k.w)}%" title="${esc(x.san)} ${pct(k.w)}%"><span style="height:${k.w}%"></span></button>` : ''; }).join('');
     $('graph').scrollLeft = view === null ? 1e6 : keep;
@@ -213,7 +216,7 @@
     if (view === null) $('moves').scrollTop = 1e6;
 
     const o = G.start === 'full' && C.opening(info.slice(0, n).map(x => x.san)), pr = C.PRACTICE.find(p => p.id === G.start);
-    $('sub').textContent = G.start !== 'full' ? `${pr.name}. ${pr.goal}` : o && n < 16 ? `${o.name}. ${o.idea}` : friend() ? 'White against Black, coached on every move' : `You play ${sideName(G.me)}`;
+    $('sub').textContent = G.start !== 'full' ? pr.name : o && n < 16 ? o.name : friend() ? 'White against Black, coached on every move' : `You play ${sideName(G.me)}`;
     $('undo').disabled = !here() || !friend() && !info.some(x => x.side === G.me);
   }
   let focus = 60;
