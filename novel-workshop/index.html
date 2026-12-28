@@ -1,50 +1,63 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>ورشة الرواية</title>
-<meta name="claude:search" content="An Arabic novel-editing workshop. A writer pastes or uploads a full draft, the page splits it into chapters, Claude reads it and remembers characters, events and the author's voice, then the two improve the narration passage by passage, the writer's text beside a suggested version. Finished chapters can be translated into English and the book downloaded. Looks like an open book on burgundy cloth. Also: manuscript editor, line editor, co-writer.">
+<meta name="claude:search" content="An Arabic novel-editing workshop. A writer pastes or uploads a full draft, the page splits it into chapters, Claude reads it and remembers characters, events and the author's voice, then the two improve the narration passage by passage, the writer's text beside a suggested version. Finished chapters can be translated into English and the book downloaded. Calm ivory and sage look with rounded glass cards and a bottom tab bar. Also: manuscript editor, line editor, co-writer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap">
 <style>
-:root{color-scheme:light dark;--cloth:light-dark(#7a1633,#3d0c1b);--cloth2:light-dark(#5e0f26,#2a0813);--page:light-dark(#fff,#1d1517);--page2:light-dark(#fbeff1,#261a1d);--ink:light-dark(#22131a,#f4e9ec);--soft:light-dark(#6d545c,#bda6ad);--line:light-dark(#e6cfd5,#48333a);--sky:light-dark(#a9dcf5,#8fd0ef);--act:light-dark(#7a1633,#a9dcf5);--acti:light-dark(#fff,#22131a);--serif:"Noto Naskh Arabic",Georgia,serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{height:100%}
-body{margin:0;min-height:100%;background:var(--cloth);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
-header,main{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
-header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:16px;color:#fff}
-header h1{font:700 25px/1.3 var(--serif);margin:0;margin-inline-end:auto}header button{background:none;color:#fff;border-color:#ffffff66}
-#saved{font-size:14px;color:#f6d5dd}main{padding-bottom:48px}
-.book{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--page);border-radius:6px;box-shadow:0 0 0 8px var(--cloth2);min-height:min(620px,76vh)}
-.book>section{padding:clamp(20px,3vw,42px);display:flex;flex-direction:column;gap:16px}
-.book>section+section{background:var(--page2);border-inline-start:1px solid var(--line);border-start-end-radius:6px;border-end-end-radius:6px}
-h2{font:700 clamp(25px,3vw,34px)/1.4 var(--serif);margin:0;overflow-wrap:anywhere}h3{font:700 21px/1.4 var(--serif);margin:0}
-p{margin:0;max-width:68ch}.soft{color:var(--soft)}
-button,select,textarea,input{font:inherit;color:inherit}
-button,.file{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--page);cursor:pointer;text-align:start}
-.file{display:inline-block;font-weight:400}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.file:focus-within{outline:3px solid var(--act);outline-offset:2px}
-button:hover,.file:hover{border-color:currentColor}button:disabled{opacity:.5;cursor:default}
-button.go{background:var(--act);color:var(--acti);border-color:var(--act);font-weight:600}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}main :focus-visible{outline-color:var(--act)}
-textarea,select,input{width:100%;background:var(--page);border:1px solid var(--soft);border-radius:6px;padding:10px 14px;min-height:44px}
-textarea{font:18px/1.9 var(--serif);resize:vertical;field-sizing:content;max-height:70vh}
-#draft{min-height:260px}#mine,#prop{min-height:300px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-label,fieldset{display:block;font-weight:600;border:0;margin:0;padding:0}label>*{font-weight:400;margin-top:6px}legend{padding:0;margin-bottom:6px}
-[aria-pressed=true],.strip .now{background:var(--sky)!important;color:#22131a;border-color:var(--sky);font-weight:600}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px}
-.msg{background:var(--sky);color:#22131a;padding:12px 16px;border-radius:6px;max-width:none}
-.bar{height:6px;background:var(--line);border-radius:3px}.bar i{display:block;height:100%;background:var(--act);border-radius:3px}
-.list{list-style:none;margin:0;padding:0}.list>li{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.list .open{flex:1 1 200px;border:0;background:none;padding-inline:0}.list .open b{display:block;font:700 18px/1.5 var(--serif)}.list .open .bar{margin-top:6px}
-.strip{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px}.strip button{flex:none;min-width:44px;text-align:center;padding:8px;background:var(--page);color:var(--ink)}.strip .ok:not(.now){background:var(--cloth2);color:#fff;border-color:#ffffff66}
-.prose{font:18px/1.95 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere;max-width:66ch}
-.wait{font:20px/1.7 var(--serif);color:var(--soft)}details summary{cursor:pointer;min-height:44px;padding-block:8px;font-weight:600}
-.solo{background:var(--page);border-radius:6px;box-shadow:0 0 0 8px var(--cloth2);padding:clamp(20px,4vw,44px);display:grid;gap:18px}
-.top{color:#fff;padding-bottom:12px;gap:8px 16px}.top h2{font-size:24px;margin-inline-end:auto}.top button{background:none;color:#fff;border-color:#ffffff66}
-@media(max-width:760px){.book{grid-template-columns:minmax(0,1fr);min-height:0}.book>section+section{border:0;border-top:1px solid var(--line)}#mine,#prop{min-height:200px}}
+:root{color-scheme:light;--bg:#F3F3EA;--ink:#2E3229;--mute:#666B5E;--line:rgba(46,50,41,.11);--glass:rgba(255,255,255,.58);--field:rgba(255,255,255,.88);--sage:#9BA986;--sand:#EDDCAE;--mist:#D4D7C4;--deep:#6E7A58;--clay:#A9844F;--blue:#5D7080;--risk:#B0604A;--sh:0 1px 0 rgba(255,255,255,.7) inset,0 14px 34px -16px rgba(58,62,48,.22)}
+*{box-sizing:border-box;min-width:0;letter-spacing:0}[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(60vw 50vh at 90% -10%,#DDDFD1 0,transparent 70%),radial-gradient(50vw 40vh at 0% 35%,rgba(237,220,174,.38) 0,transparent 70%),radial-gradient(60vw 50vh at 100% 100%,rgba(212,215,196,.55) 0,transparent 70%),linear-gradient(180deg,#F3F3EA,#EDEAE5);background-attachment:fixed}
+header{max-width:720px;margin:auto;padding:16px 18px 0;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-weight:500;font-size:15px}
+#saved{font-size:13px;color:var(--mute);background:var(--glass);border-radius:20px;padding:2px 12px}#saved:empty{display:none}
+main{max-width:720px;margin:auto;padding:8px 18px 130px;display:grid;gap:14px}main.wide{max-width:1120px}
+h2{font-weight:300;font-size:clamp(28px,6vw,38px);line-height:1.35;margin:18px 0 2px;overflow-wrap:anywhere}
+h3{font-weight:500;font-size:17px;margin:0}p{margin:0}.soft{color:var(--mute);font-size:14.5px}
+.card{padding:22px;border-radius:26px;background:var(--glass);border:1px solid rgba(255,255,255,.78);box-shadow:var(--sh);display:grid;gap:14px;align-content:start}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.file{min-height:46px;padding:8px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.78);color:var(--ink);cursor:pointer;box-shadow:0 6px 16px -12px rgba(46,50,41,.4)}
+button:hover,.file:hover{background:#fff}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:500}button.go:hover{background:#41463a}
+button.quiet{background:none;border-color:transparent;box-shadow:none;padding-inline:12px;color:var(--mute)}button.quiet:hover{color:var(--ink);background:rgba(255,255,255,.6)}
+button.del{color:var(--risk);background:none;border-color:rgba(176,96,74,.35);box-shadow:none}
+.file{display:inline-flex;align-items:center;color:var(--ink);font-size:16px}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.file:focus-within,:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+input,textarea,select{font-size:16px;color:var(--ink);background-color:var(--field);border:1px solid rgba(46,50,41,.1);border-radius:16px;padding:11px 16px;width:100%;min-height:46px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(155,169,134,.35)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23666B5E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 16px center;padding-inline-end:38px}
+textarea{resize:vertical;line-height:1.9;field-sizing:content;max-height:70vh}
+#draft{min-height:260px}#mine,#prop{min-height:300px;font-size:17px;line-height:2.05;padding:16px 18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{margin-inline-start:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tiles .card{padding:16px;gap:2px}.tiles b{font-size:26px;font-weight:300;line-height:1.3}
+.tiles i{width:28px;height:8px;border-radius:4px;background:var(--c);margin-bottom:8px}
+.list{list-style:none;margin:0;padding:0}.list>li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.list>li:last-child{border:0}
+.open{flex:1 1 200px;border:0!important;background:none!important;box-shadow:none;padding:4px 0;text-align:start;display:grid;gap:4px;border-radius:12px}.open b{font-weight:500;font-size:17px}.open:hover b{text-decoration:underline;text-decoration-color:var(--sage);text-underline-offset:6px}
+.bar{height:7px;border-radius:4px;background:rgba(46,50,41,.08);overflow:hidden}.bar i{display:block;height:100%;border-radius:4px;background:var(--sage)}
+.tag{font-size:13px;background:rgba(155,169,134,.3);border-radius:20px;padding:3px 12px}.tag.w{background:var(--sand)}
+.msg{position:relative;padding:12px 16px;padding-inline-start:36px;border-radius:18px;background:rgba(255,255,255,.72);font-size:15px}.msg::before{content:"";position:absolute;inset-inline-start:16px;top:21px;width:8px;height:8px;border-radius:50%;background:var(--clay)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:s}.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center}.steps li::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--mist);font-weight:500}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px;border-radius:30px;background:var(--glass);box-shadow:var(--sh);margin-top:12px}.mnav div{text-align:center;line-height:1.45}.mnav b{font-weight:500;font-size:17px;display:block}
+.rb{width:46px;height:46px;padding:0;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;padding:4px;gap:4px;border-radius:26px;background:rgba(46,50,41,.06);width:100%;max-width:460px;margin:auto}.seg button{flex:1;padding:0 8px;border:0;background:none;box-shadow:none}.seg [aria-pressed=true]{background:#fff;font-weight:500;box-shadow:0 4px 12px -6px rgba(46,50,41,.35)}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.strip button{flex:none;width:44px;min-height:44px;padding:0;border-radius:15px;position:relative;box-shadow:none}.strip .ok{background:var(--mist)}.strip .now{background:var(--ink)!important;color:#fff;border-color:var(--ink)}.strip .n:not(.ok)::after{content:"";position:absolute;top:6px;left:6px;width:7px;height:7px;border-radius:50%;background:var(--clay)}
+.chip{min-height:44px;padding:4px 16px;font-size:14.5px;box-shadow:none}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.prose{font-size:18px;line-height:2.1;white-space:pre-wrap;overflow-wrap:anywhere}
+.wait{font-size:19px;font-weight:300}
+details{border-radius:18px;background:rgba(255,255,255,.5);padding:0 16px}details[open]{padding-bottom:16px}summary{cursor:pointer;min-height:46px;padding-block:10px;font-size:15px}details>*+*{margin-top:12px}
+.tabs{position:fixed;z-index:15;inset-inline:0;bottom:0;padding:0 10px 10px;pointer-events:none}
+.tabs>div{pointer-events:auto;max-width:440px;margin:auto;display:flex;padding:7px;border-radius:30px;background:rgba(255,255,255,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid #fff;box-shadow:0 18px 40px -18px rgba(46,50,41,.35)}
+.tabs button{flex:1;display:grid;justify-items:center;gap:1px;padding:4px 0;border:0;background:none;box-shadow:none;color:var(--mute);font-size:13px;line-height:1.4}.tabs svg.i{padding:4px 12px;width:46px;height:30px;border-radius:14px}.tabs [aria-current]{color:var(--ink);font-weight:500}.tabs [aria-current] svg{background:var(--ink);color:#fff}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px}#mine,#prop{min-height:200px}}
 @media(prefers-reduced-motion:no-preference){.wait{animation:w 1.8s ease-in-out infinite alternate}@keyframes w{to{opacity:.45}}}
 </style></head><body>
-<header><h1>ورشة الرواية</h1><span id="saved" role="status"></span><button id="bHome">رواياتي</button></header>
-<main id="app"><p style="color:#fff">جارٍ فتح الورشة…</p></main>
+<header><h1>ورشة الرواية</h1><span id="saved" role="status"></span></header>
+<main id="app"><p class="soft">جارٍ فتح الورشة…</p></main>
+<nav class="tabs" id="tabs" hidden><div></div></nav>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),app=$('app');
@@ -138,7 +151,7 @@ const reading=()=>run('قراءة الرواية…',async()=>{
     for(const p of Array.isArray(r.people)?r.people:[]){if(!p?.name)continue;const q={name:String(p.name),en:String(p.en||''),info:String(p.info||'')},i=n.people.findIndex(y=>y.name===q.name);i<0?n.people.push(q):n.people[i]=q}
     for(const k of['facts','voice','review'])if(r[k])n[k]=typeof r[k]==='string'?r[k]:JSON.stringify(r[k]);
     for(const x of Array.isArray(r.conflicts)?r.conflicts:[])if(!n.conflicts.includes(String(x)))n.conflicts.push(String(x));
-    n.read=j;save(n);if(view==='novel'){draw()}}
+    n.read=j;save(n);if(view==='novel'||view==='memory')draw()}
 });
 const diagnose=()=>run('قراءة الفصل ووضع ملاحظات على السرد…',async()=>{const n=N(),c=C();
   const r=await ask((s,signal)=>s.json(`You are a kind, exact Arabic literary editor. Look only at the narration of this chapter, not the plot.\n${memory(n,c)}\n\nPASSAGES\n${c.blocks.map((b,i)=>`[${i+1}] ${b.t}`).join('\n\n')}\n\nReply with only JSON, in Arabic: {"overall":"2-3 sentences: what works and the one change that would help most","notes":[{"p":passage number,"note":"one concrete sentence on what to improve here and how, quoting a few words"}]}. Give a note only where the narration really needs work.`,{signal,cache:false}));
@@ -163,44 +176,61 @@ const translate=()=>run('الترجمة إلى الإنجليزية…',async()=
 const note=()=>msg?`<p class="msg" role="alert">${esc(msg)}</p>`:'';
 const waiting=()=>`<p class="wait" id="wait" role="status">${esc(busy)}</p><div><button data-do="stop">إيقاف</button></div>`;
 const sel=(id,o,v)=>`<select id="${id}" data-n="${id.slice(1)}">${Object.entries(o).map(([k,x])=>`<option value="${k}" ${k===v?'selected':''}>${x[0]}</option>`).join('')}</select>`;
+const IC={home:'<path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM14 6l3.8-1 3.7 14-3.8 1z"/>',novel:'<path d="M4 6h16M4 12h16M4 18h10"/>',memory:'<path d="M12 6.5C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',opts:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',prev:'<path d="M9 5l7 7-7 7"/>',next:'<path d="M15 5l-7 7 7 7"/>'};
+const ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const TABS=[['home','رواياتي'],['novel','الفصول'],['memory','الذاكرة'],['opts','الضبط']];
+const count=t=>words(t).toLocaleString('en');
+const readCard=()=>{const n=N(),t=chapters(n).length;if(busy&&view!=='chapter')return `<div class="card">${waiting()}</div>`;if(n.read>=t)return '';
+  return `<div class="card"><h3>${n.read?`قُرئ ${n.read} من ${t} فصل`:'الخطوة الأولى: قراءة الرواية'}</h3><div class="bar"><i style="width:${n.read/t*100}%"></i></div><p class="soft">حتى تنسجم الاقتراحات مع شخصياتك وأحداثك وصوتك. الرواية الطويلة تستهلك من استخدام حساب Claude، ويمكن الإيقاف والمتابعة لاحقاً.</p><div><button class="go" data-do="read">${n.read?'متابعة القراءة':'قراءة الرواية'}</button></div></div>`};
+const segs=()=>`<div class="seg">${[['chapter','المقاطع'],['whole','الفصل كاملاً'],['en','الإنجليزية']].map(([v,t])=>`<button data-do="tab" data-v="${v}" aria-pressed="${view===v}" ${busy?'disabled':''}>${t}</button>`).join('')}</div>`;
+const head=(sub,nav)=>{const c=C(),L=c.blocks.length;return `<div class="mnav">${nav?`<button class="rb" data-do="b" data-i="${bi-1}" aria-label="المقطع السابق" ${busy||!bi?'disabled':''}>${ico('prev')}</button>`:'<span class="rb" style="visibility:hidden"></span>'}<div><b>${esc(c.title)}</b><span class="soft">${sub}</span></div>${nav?`<button class="rb" data-do="b" data-i="${bi+1}" aria-label="المقطع التالي" ${busy||bi>=L-1?'disabled':''}>${ico('next')}</button>`:'<span class="rb" style="visibility:hidden"></span>'}</div>${segs()}`};
 const V={
-home:()=>{const ns=novels();return `<div class="book"><section><h2>المسودة هنا، والعمل على السرد معاً</h2>${note()}
-<label for="draft">نص الرواية<textarea id="draft" dir="auto" placeholder="لصق الرواية كاملة، أو بعض فصولها">${esc(draft)}</textarea></label>
-<div class="row"><button class="go" data-do="cut">تقسيم إلى فصول</button><label class="file">اختيار ملف Word أو نص<input type="file" id="file" accept=".docx,.txt,.md"></label><button data-do="sample">تجربة بنص مثال</button></div></section>
-<section>${ns.length?`<h2>رواياتي</h2><ul class="list">${ns.map(n=>`<li><button class="open" data-do="novel" data-id="${n.id}"><b>${esc(n.title)}</b><span class="soft">${chapters(n).length} فصل</span></button><button data-do="del" data-id="${n.id}">${armed===n.id?'تأكيد الحذف نهائياً':'حذف'}</button></li>`).join('')}</ul>`:`<h2>كيف يجري العمل</h2><p>القصة قصتك. الأداة تساعد في طريقة حكيها فقط.</p><ul class="list"><li>تُقسَّم المسودة إلى فصول، ثم إلى مقاطع قصيرة.</li><li>يقرأ Claude الرواية ويحفظ الشخصيات والأحداث وصوت الكتابة.</li><li>لكل مقطع: نصك في صفحة، والصياغة المقترحة في الصفحة المقابلة، مع أسئلة عن الشعور عند الحاجة.</li><li>القرار لك دائماً: اعتماد أو تعديل أو إبقاء النص كما هو.</li><li>الفصل المعتمد يُترجم إلى الإنجليزية.</li></ul>`}</section></div>`},
-cut:()=>`<div class="solo"><h2>الفصول الموجودة: ${cut.length}</h2><p class="soft">إذا كان التقسيم غير صحيح، يكفي وضع علامة # قبل عنوان كل فصل في النص ثم إعادة التقسيم.</p>${note()}
-<ul class="list">${cut.map((c,i)=>`<li><input style="flex:1 1 200px;width:auto" aria-label="عنوان الفصل ${i+1}" id="t${i}" data-t="${i}" value="${esc(c.title)}"><span class="soft">${words(c.text).toLocaleString('en')} كلمة</span>${i?`<button data-do="merge" data-i="${i}">دمج مع السابق</button>`:''}</li>`).join('')}</ul>
-<div class="two"><label for="ntitle">اسم الرواية<input id="ntitle"></label><label for="nadd">ما المسموح إضافته؟${sel('nadd',ADD,'atmos')}</label><label for="nlang">لغة السرد${sel('nlang',LANG,'same')}</label></div>
-<div class="row"><button class="go" data-do="build">إنشاء الورشة</button><button data-do="home">العودة إلى النص</button></div></div>`,
-novel:()=>{const n=N(),cs=chapters(n),done=n.read>=cs.length;return `<div class="book"><section><h2>${esc(n.title)}</h2>${note()}
-<ul class="list">${cs.map(c=>`<li><button class="open" data-do="chapter" data-id="${c.id}"><b>${esc(c.title)}</b><span class="soft">${esc(c.sum||words(textOf(c)).toLocaleString('en')+' كلمة')}</span><div class="bar" role="img" aria-label="المعتمد ${pct(c)}%"><i style="width:${pct(c)}%"></i></div><span class="soft">معتمد ${pct(c)}%${c.en?(c.stale?'، الترجمة قديمة':'، مترجم'):''}</span></button></li>`).join('')}</ul>
-${dl?`<div class="row"><button data-do="docx">تنزيل الرواية Word</button>${cs.some(c=>c.en)?'<button data-do="docxen">تنزيل الترجمة الإنجليزية</button>':''}</div>`:''}</section>
-<section><h2>ذاكرة الرواية</h2>${busy?waiting():done?'':`<p>${n.read?`قُرئ ${n.read} من ${cs.length} فصل.`:'قراءة الرواية أولاً تجعل الاقتراحات منسجمة مع الشخصيات والأحداث وصوتك.'} الرواية الطويلة تستهلك قدراً ملحوظاً من استخدام حساب Claude، ويمكن الإيقاف والمتابعة لاحقاً.</p><div><button class="go" data-do="read">${n.read?'متابعة القراءة':'قراءة الرواية'}</button></div>`}
-${n.read?`${n.review?`<div><h3>رأي في السرد</h3><p>${esc(n.review)}</p></div>`:''}${n.conflicts.length?`<div><h3>تناقضات تستحق المراجعة</h3><ul class="list">${n.conflicts.map((x,i)=>`<li><span style="flex:1 1 180px">${esc(x)}</span><button data-do="solved" data-i="${i}">إخفاء</button></li>`).join('')}</ul></div>`:''}
-<label for="nvoice">صوت الكتابة<textarea id="nvoice" data-n="voice">${esc(n.voice)}</textarea></label>
-<details><summary>الشخصيات (${n.people.length})</summary>${n.people.map((p,i)=>`<label for="p${i}" style="margin-bottom:12px">${esc(p.name)}<textarea id="p${i}" data-p="${i}">${esc(p.info)}</textarea></label>`).join('')}</details>
-<details><summary>حقائق يجب أن تبقى ثابتة</summary><textarea id="nfacts" data-n="facts" aria-label="حقائق ثابتة">${esc(n.facts)}</textarea></details>${done&&!busy?'<div><button data-do="read">إعادة القراءة من البداية</button></div>':''}`:''}
-<div class="two"><label for="nadd">ما المسموح إضافته؟${sel('nadd',ADD,n.add)}</label><label for="nlang">لغة السرد${sel('nlang',LANG,n.lang)}</label></div></section></div>`},
-chapter:()=>{const n=N(),c=C(),b=B(),d=busy?'disabled':'',all=c.blocks.every(x=>x.ok);return `<div class="row top"><h2>${esc(c.title)}</h2><button data-do="novel" data-id="${n.id}">كل الفصول</button><button data-do="diagnose" ${d}>ملاحظات على الفصل</button><button data-do="whole" ${d}>قراءة الفصل والترجمة</button></div>
-<div class="strip" role="group" aria-label="مقاطع الفصل">${c.blocks.map((x,i)=>`<button data-do="b" data-i="${i}" ${d} class="${i===bi?'now':''} ${x.ok?'ok':''}" aria-label="المقطع ${i+1}${x.ok?'، معتمد':''}${x.note?'، عليه ملاحظة':''}" ${i===bi?'aria-current="true"':''}>${i+1}${x.note&&!x.ok?'*':''}</button>`).join('')}</div>
-<div class="book"><section><div class="row"><h3 style="margin-inline-end:auto">${b.ok?'النص المعتمد':'نصك'}</h3><span class="soft">المقطع ${bi+1} من ${c.blocks.length}</span></div>
-<textarea id="mine" dir="auto" aria-label="نص المقطع" ${d} placeholder="مقطع جديد: الكتابة هنا مباشرة، أو وصف ما يحدث في الصفحة المقابلة">${esc(b.t)}</textarea>
-<div class="row">${b.ok?'':`<button data-do="keep" ${d}>اعتماد نصي كما هو</button>`}<button data-do="add" ${d}>إضافة مقطع بعده</button>${b.o?'':`<button data-do="rm" ${d}>حذف المقطع</button>`}</div>
-${b.o&&b.o!==b.t?`<details><summary>النص الأصلي</summary><p class="prose">${esc(b.o)}</p><button data-do="orig" ${d}>استرجاع الأصلي</button></details>`:''}
-${c.overall?`<details><summary>رأي في سرد الفصل</summary><p>${esc(c.overall)}</p></details>`:''}</section>
-<section>${note()}${b.note?`<p class="msg">${esc(b.note)}</p>`:''}${busy?`${waiting()}<div class="prose" id="live" dir="auto">${esc(liveT)}</div>`:`${b.p?`<h3>الصياغة المقترحة</h3>${b.cut?'<p class="soft">توقفت الصياغة قبل نهايتها.</p>':''}<textarea id="prop" dir="auto" aria-label="الصياغة المقترحة">${esc(b.p)}</textarea><div class="row"><button class="go" data-do="accept">اعتماد هذه الصياغة</button><button data-do="toss">تجاهلها</button></div>`:`<h3>${b.t.trim()?'كيف نحكي هذا المقطع؟':'ماذا يحدث في هذا المقطع؟'}</h3>`}
-${b.qs?.length?b.qs.map((q,i)=>`<div><label for="q${i}">${esc(q.q)}<textarea id="q${i}" data-a="${i}" dir="auto">${esc(q.a)}</textarea></label><div class="row" style="margin-top:8px">${q.options.map((o,j)=>`<button data-do="opt" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div></div>`).join(''):''}
-<label for="how">${b.t.trim()?(b.p?'ما الذي يجب تغييره؟':'توجيه خاص (اختياري)'):'وصف المقطع'}<textarea id="how" dir="auto" placeholder="${b.t.trim()?'مثلاً: الحزن هنا مكتوم، ولا أحد يلاحظه':'ما يحدث، ومن حاضر، وما الشعور'}">${esc(b.how||'')}</textarea></label>
-<fieldset><legend>التركيز على</legend><div class="row">${GOALS.map((g,i)=>`<button data-do="goal" data-i="${i}" aria-pressed="${n.goals.includes(i)}">${g[0]}</button>`).join('')}</div></fieldset>
-<label for="ndepth">مقدار التغيير${sel('ndepth',DEPTH,n.depth)}</label>
-<div class="row"><button class="${b.p?'':'go'}" data-do="suggest">${b.p?'محاولة أخرى':'اقتراح صياغة'}</button><button data-do="inquire">أسئلة أولاً</button></div>`}
-${all&&!busy?'<p class="msg">كل مقاطع الفصل معتمدة. الخطوة التالية: قراءة الفصل كاملاً وترجمته.</p>':''}</section></div>`},
-whole:()=>{const c=C();return `<div class="row top"><h2>${esc(c.title)}</h2><button data-do="chapter" data-id="${c.id}">العودة إلى المقاطع</button></div><div class="book"><section><p class="soft">${words(textOf(c)).toLocaleString('en')} كلمة، المعتمد ${pct(c)}%</p><div class="prose" dir="auto">${esc(textOf(c))}</div><div><button data-do="copy">نسخ الفصل</button></div></section>
-<section>${note()}<h3>النسخة الإنجليزية</h3>${busy?waiting():`${c.en&&!c.stale?'':`<p>${c.stale&&c.en?'تغيّر النص العربي بعد هذه الترجمة.':pct(c)<100?'بعض المقاطع لم تُعتمد بعد. الأفضل اعتمادها قبل الترجمة، والترجمة ممكنة الآن أيضاً.':'الفصل معتمد وجاهز للترجمة.'}</p>`}<div class="row"><button class="${c.en&&!c.stale?'':'go'}" data-do="translate">${c.en?'ترجمة من جديد':pct(c)<100?'ترجمة الفصل الآن':'اعتماد الفصل وترجمته'}</button>${c.en?'<button data-do="copyen">نسخ الترجمة</button>':''}</div>${c.en?`<label for="entitle">العنوان<input id="entitle" dir="ltr" value="${esc(c.enTitle)}"></label><textarea id="en" dir="ltr" lang="en" aria-label="الترجمة الإنجليزية" style="max-height:none">${esc(c.en)}</textarea>`:''}`}</section></div>`}};
+home:()=>{const ns=novels();return `<h2>${ns.length?'رواياتي':'روايتك، بسرد أجمل'}</h2>${note()}
+${ns.length?`<div class="card"><ul class="list">${ns.map(n=>{const cs=chapters(n),p=cs.length?Math.round(cs.reduce((a,c)=>a+pct(c),0)/cs.length):0;return `<li><button class="open" data-do="novel" data-id="${n.id}"><b>${esc(n.title)}</b><span class="soft">الفصول: ${cs.length}، المعتمد ${p}%</span><span class="bar"><i style="width:${p}%"></i></span></button><button class="${armed===n.id?'del':'quiet'}" data-do="del" data-id="${n.id}">${armed===n.id?'تأكيد الحذف نهائياً':'حذف'}</button></li>`}).join('')}</ul></div>`:''}
+<div class="card"><h3>${ns.length?'إضافة رواية':'المسودة'}</h3><textarea id="draft" dir="auto" aria-label="نص الرواية" placeholder="لصق الرواية كاملة، أو بعض فصولها">${esc(draft)}</textarea>
+<div class="row"><button class="go" data-do="cut">تقسيم إلى فصول</button><label class="file">اختيار ملف Word<input type="file" id="file" accept=".docx,.txt,.md"></label><button class="quiet" data-do="sample">تجربة بنص مثال</button></div></div>
+${ns.length?'':'<div class="card"><h3>كيف يجري العمل</h3><ol class="steps"><li>تُقسَّم المسودة إلى فصول ومقاطع قصيرة.</li><li>يقرأ Claude الرواية ويحفظ الشخصيات والأحداث وصوتك.</li><li>لكل مقطع صياغة مقترحة بجانب نصك، والقرار لك.</li><li>الفصل المعتمد يُترجم إلى الإنجليزية.</li></ol></div>'}`},
+cut:()=>`<h2>الفصول: ${cut.length}</h2><p class="soft">إذا كان التقسيم غير صحيح، يكفي وضع علامة # قبل عنوان كل فصل ثم إعادة التقسيم.</p>${note()}
+<div class="card"><ul class="list">${cut.map((c,i)=>`<li><input style="flex:1 1 180px;width:auto" aria-label="عنوان الفصل ${i+1}" id="t${i}" data-t="${i}" value="${esc(c.title)}"><span class="soft">${count(c.text)} كلمة</span>${i?`<button class="quiet" data-do="merge" data-i="${i}">دمج مع السابق</button>`:''}</li>`).join('')}</ul></div>
+<div class="card"><label for="ntitle">اسم الرواية<input id="ntitle"></label><div class="two"><label for="nadd">ما المسموح إضافته؟${sel('nadd',ADD,'atmos')}</label><label for="nlang">لغة السرد${sel('nlang',LANG,'same')}</label></div>
+<div class="row"><button class="go" data-do="build">إنشاء الورشة</button><button class="quiet" data-do="home">العودة إلى النص</button></div></div>`,
+novel:()=>{const n=N(),cs=chapters(n),bl=cs.flatMap(c=>c.blocks),p=bl.length?Math.round(bl.filter(b=>b.ok).length/bl.length*100):0;
+return `<h2>${esc(n.title)}</h2>${note()}<div class="tiles">${[['الفصول',cs.length,'--sage'],['الكلمات',cs.reduce((a,c)=>a+words(textOf(c)),0).toLocaleString('en'),'--sand'],['المعتمد',p+'%','--deep'],['المترجم',cs.filter(c=>c.en&&!c.stale).length,'--blue']].map(t=>`<div class="card"><i style="--c:var(${t[2]})"></i><span class="soft">${t[0]}</span><b>${t[1]}</b></div>`).join('')}</div>${readCard()}
+<div class="card"><h3>الفصول</h3><ul class="list">${cs.map(c=>`<li><button class="open" data-do="chapter" data-id="${c.id}"><b>${esc(c.title)}</b><span class="soft">${esc(c.sum||count(textOf(c))+' كلمة')}</span><span class="bar" role="img" aria-label="المعتمد ${pct(c)}%"><i style="width:${pct(c)}%"></i></span></button>${c.en?`<span class="tag ${c.stale?'w':''}">${c.stale?'الترجمة قديمة':'مترجم'}</span>`:pct(c)===100?'<span class="tag">معتمد</span>':''}</li>`).join('')}</ul></div>
+${dl?`<div class="row"><button data-do="docx">تنزيل الرواية Word</button>${cs.some(c=>c.en)?'<button data-do="docxen">تنزيل الترجمة الإنجليزية</button>':''}</div>`:''}`},
+memory:()=>{const n=N();return `<h2>ذاكرة الرواية</h2>${note()}${readCard()}${n.read?`
+${n.review?`<div class="card"><h3>رأي في السرد</h3><p>${esc(n.review)}</p></div>`:''}
+${n.conflicts.length?`<div class="card"><h3>تناقضات تستحق المراجعة</h3><ul class="list">${n.conflicts.map((x,i)=>`<li><span style="flex:1 1 180px">${esc(x)}</span><button class="quiet" data-do="solved" data-i="${i}">إخفاء</button></li>`).join('')}</ul></div>`:''}
+<div class="card"><label for="nvoice"><h3>صوتك في الكتابة</h3><textarea id="nvoice" data-n="voice">${esc(n.voice)}</textarea></label></div>
+<div class="card"><h3>الشخصيات</h3>${n.people.map((p,i)=>`<details><summary>${esc(p.name)}</summary><textarea id="p${i}" data-p="${i}" aria-label="${esc(p.name)}">${esc(p.info)}</textarea></details>`).join('')||'<p class="soft">لم تظهر شخصيات بعد.</p>'}</div>
+<div class="card"><label for="nfacts"><h3>حقائق يجب أن تبقى ثابتة</h3><textarea id="nfacts" data-n="facts">${esc(n.facts)}</textarea></label></div>
+${n.read>=n.order.length&&!busy?'<div><button class="quiet" data-do="read">إعادة القراءة من البداية</button></div>':''}`:''}`},
+opts:()=>{const n=N();return `<h2>الضبط</h2><div class="card"><label for="ntitle2">اسم الرواية<input id="ntitle2" data-n="title" value="${esc(n.title)}"></label><label for="nadd">ما المسموح إضافته؟${sel('nadd',ADD,n.add)}</label><label for="nlang">لغة السرد${sel('nlang',LANG,n.lang)}</label><label for="ndepth">مقدار التغيير${sel('ndepth',DEPTH,n.depth)}</label></div>
+<div class="card"><h3>التركيز في الصياغة</h3><div class="row">${goals(n)}</div></div>`},
+chapter:()=>{const n=N(),c=C(),b=B(),d=busy?'disabled':'',all=c.blocks.every(x=>x.ok),has=b.t.trim();return `${head(`المقطع ${bi+1} من ${c.blocks.length}`,1)}
+<div class="strip" role="group" aria-label="مقاطع الفصل">${c.blocks.map((x,i)=>`<button data-do="b" data-i="${i}" ${d} class="${i===bi?'now':''} ${x.ok?'ok':''} ${x.note?'n':''}" aria-label="المقطع ${i+1}${x.ok?'، معتمد':''}${x.note?'، عليه ملاحظة':''}" ${i===bi?'aria-current="true"':''}>${i+1}</button>`).join('')}</div>
+${all&&!busy?'<p class="msg">كل مقاطع الفصل معتمدة، وهو جاهز للترجمة من تبويب «الإنجليزية».</p>':''}
+<div class="duo"><section class="card"><div class="row"><h3>نصك</h3>${b.ok?'<span class="tag sp">معتمد</span>':''}</div>
+<textarea id="mine" dir="auto" aria-label="نص المقطع" ${d} placeholder="الكتابة هنا مباشرة، أو وصف ما يحدث في البطاقة الأخرى">${esc(b.t)}</textarea>
+<div class="row">${b.ok?'':`<button data-do="keep" ${d}>اعتماد نصي كما هو</button>`}<button class="quiet" data-do="add" ${d}>إضافة مقطع بعده</button>${b.o?'':`<button class="quiet" data-do="rm" ${d}>حذف المقطع</button>`}</div>
+${b.o&&b.o!==b.t?`<details><summary>النص الأصلي</summary><p class="prose" style="font-size:16px">${esc(b.o)}</p><button data-do="orig" ${d}>استرجاع الأصلي</button></details>`:''}</section>
+<section class="card">${note()}${busy?`${waiting()}<div class="prose" id="live" dir="auto">${esc(liveT)}</div>`:`${b.p?`<div class="row"><h3>الصياغة المقترحة</h3>${b.cut?'<span class="tag w sp">غير مكتملة</span>':''}</div><textarea id="prop" dir="auto" aria-label="الصياغة المقترحة">${esc(b.p)}</textarea><div class="row"><button class="go" data-do="accept">اعتماد هذه الصياغة</button><button class="quiet" data-do="toss">تجاهلها</button></div>`:`<h3>${has?'كيف نحكي هذا المقطع؟':'ماذا يحدث هنا؟'}</h3>`}
+${b.note?`<p class="msg">${esc(b.note)}</p>`:''}
+${(b.qs||[]).map((q,i)=>`<label for="q${i}"><span style="color:var(--ink);font-size:16px">${esc(q.q)}</span><textarea id="q${i}" data-a="${i}" dir="auto">${esc(q.a)}</textarea></label>${q.options.length?`<div class="row">${q.options.map((o,j)=>`<button class="chip" data-do="opt" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`:''}`).join('')}
+<label for="how">${has?(b.p?'ما الذي يجب تغييره؟':'توجيه خاص (اختياري)'):'وصف المقطع'}<textarea id="how" dir="auto" placeholder="${has?'مثلاً: الحزن هنا مكتوم، ولا أحد يلاحظه':'ما يحدث، ومن حاضر، وما الشعور'}">${esc(b.how||'')}</textarea></label>
+<div class="row"><button class="${b.p?'':'go'}" data-do="suggest">${b.p?'محاولة أخرى':'اقتراح صياغة'}</button><button data-do="inquire">أسئلة أولاً</button></div>
+<details><summary>خيارات الصياغة</summary><div class="row">${goals(n)}</div><label for="ndepth">مقدار التغيير${sel('ndepth',DEPTH,n.depth)}</label></details>`}</section></div>`},
+whole:()=>{const c=C();return `${head(`${count(textOf(c))} كلمة، المعتمد ${pct(c)}%`)}${note()}${busy?`<div class="card">${waiting()}</div>`:`<div class="card"><h3>رأي في سرد الفصل</h3>${c.overall?`<p>${esc(c.overall)}</p>`:'<p class="soft">يقرأ Claude الفصل ويضع ملاحظة على كل مقطع يحتاج إلى عمل.</p>'}<div><button data-do="diagnose">${c.overall?'ملاحظات جديدة':'ملاحظات على الفصل'}</button></div></div>`}
+<div class="card"><div class="prose" dir="auto">${esc(textOf(c))}</div><div><button data-do="copy">نسخ الفصل</button></div></div>`},
+en:()=>{const c=C(),fresh=c.en&&!c.stale;return `${head(c.en?(c.stale?'الترجمة قديمة':'مترجم'):'غير مترجم بعد')}${note()}${busy?`<div class="card">${waiting()}</div>`:`${fresh?'':`<div class="card"><p>${c.en?'تغيّر النص العربي بعد هذه الترجمة.':pct(c)<100?'بعض المقاطع لم تُعتمد بعد. الأفضل اعتمادها قبل الترجمة، والترجمة ممكنة الآن أيضاً.':'الفصل معتمد وجاهز للترجمة.'}</p><div><button class="go" data-do="translate">${c.en?'ترجمة من جديد':pct(c)<100?'ترجمة الفصل الآن':'ترجمة الفصل'}</button></div></div>`}
+${c.en?`<div class="card"><label for="entitle">العنوان بالإنجليزية<input id="entitle" dir="ltr" value="${esc(c.enTitle)}"></label><textarea id="en" dir="ltr" lang="en" aria-label="الترجمة الإنجليزية" style="max-height:none;font-size:17px">${esc(c.en)}</textarea><div class="row"><button data-do="copyen">نسخ الترجمة</button>${fresh?'<button class="quiet" data-do="translate">ترجمة من جديد</button>':''}</div></div>`:''}`}`}};
+const goals=n=>GOALS.map((g,i)=>`<button class="chip" data-do="goal" data-i="${i}" aria-pressed="${n.goals.includes(i)}">${g[0]}</button>`).join('');
+const inCh=()=>['chapter','whole','en'].includes(view);
+function tabs(){const t=$('tabs');t.hidden=!N()||view==='cut';t.firstElementChild.innerHTML=TABS.map(([v,l])=>`<button data-v="${v}" ${v===view||v==='novel'&&inCh()?'aria-current="page"':''}>${ico(v)}<span>${l}</span></button>`).join('')}
 function draw(){
-  if(view==='cut'&&!cut||view!=='home'&&view!=='cut'&&!N())view='home';if((view==='chapter'||view==='whole')&&!C())view='novel';
+  if(view==='cut'&&!cut||view!=='home'&&view!=='cut'&&!N())view='home';if(inCh()&&C()?.nid!==nid)view='novel';
   if(view==='chapter')bi=Math.max(0,Math.min(bi,C().blocks.length-1));
-  const sx=app.querySelector('.strip')?.scrollLeft,open=[...app.querySelectorAll('details')].map(d=>d.open);app.innerHTML=V[view]();
+  const sx=app.querySelector('.strip')?.scrollLeft,open=[...app.querySelectorAll('details')].map(d=>d.open);app.className=view==='chapter'?'wide':'';app.innerHTML=V[view]();tabs();
   if(app.dataset.v===view+cid+bi)app.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);app.dataset.v=view+cid+bi;
   const st=app.querySelector('.strip');if(st){st.scrollLeft=sx||0;const w=st.querySelector('.now'),a=w.getBoundingClientRect(),z=st.getBoundingClientRect();if(a.left<z.left||a.right>z.right)st.scrollLeft+=a.left-z.left-z.width/2}}
 function go(v){view=v;msg='';armed='';draw();scrollTo(0,0)}
@@ -222,7 +252,7 @@ const DO={
  del:async b=>{const id=b.dataset.id;if(armed!==id){armed=id;draw();return}armed='';try{for(const c of [...R[id].order])if(R[c])await drop(c);await drop(id)}catch{msg='لم يكتمل الحذف. تمكن المحاولة مرة أخرى.'}draw()},
  read:()=>reading(),stop:halt,solved:b=>{N().conflicts.splice(b.dataset.i,1);save(N());draw()},
  b:b=>{bi=+b.dataset.i;go('chapter')},diagnose,inquire,suggest,translate,
- whole:()=>go('whole'),
+ tab:b=>go(b.dataset.v),
  keep:()=>{B().ok=true;delete B().p;save(C());next()},
  accept:()=>{const b=B();b.t=b.p.trim();b.ok=true;delete b.p;delete b.cut;b.how='';changed(C());next()},
  toss:()=>{delete B().p;save(C());draw()},orig:()=>{const b=B();b.t=b.o;b.ok=false;changed(C());draw()},
@@ -232,7 +262,7 @@ const DO={
  opt:b=>{const q=B().qs[b.dataset.i],t=$('q'+b.dataset.i);q.a=(q.a.trim()?q.a.trim()+'، ':'')+q.options[b.dataset.j];t.value=q.a;save(C())},
  copy:b=>copy(b,C().title+'\n\n'+textOf(C())),copyen:b=>copy(b,C().enTitle+'\n\n'+C().en),docx:()=>docx(false),docxen:()=>docx(true)};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)DO[b.dataset.do](b)});
-$('bHome').onclick=()=>{halt();go('home')};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(inCh()||b.dataset.v==='home')halt();go(b.dataset.v)};
 app.addEventListener('change',e=>{if(e.target.id==='file')readFile(e.target.files[0])});
 app.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.value;
   if(t.id==='draft')draft=v;else if(d.t)cut[d.t].title=v;else if(d.n&&view!=='cut'){N()[d.n]=v;save(N())}else if(d.p){N().people[d.p].info=v;save(N())}
