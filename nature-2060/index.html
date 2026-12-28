@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>طبيعة ٢٠٦٠</title>
+<meta name="claude:search" content="An explorable 3D nature world set in 2060, in Arabic. The visitor walks, swims and flies around a lake, forests, a crystal crater, a glass dome and floating islands, under a ringed planet. Eight kinds of weather, from rain and snow to aurora and meteors, change on their own or by choice, with a day and night cycle and sound. Also: walking simulator, virtual nature, open world, sci-fi landscape.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="عالم ثلاثي الأبعاد: بحيرة وغابات وجزر طائرة تحت كوكب بحلقات"></canvas>
+<div id="fade"></div>
+
+<section id="intro">
+  <h1>طبيعة ٢٠٦٠</h1>
+  <p>بحيرة وغابات وجزر طائرة تحت كوكب بحلقات. امشي، اسبح، أو طير، والطقس بيتغيّر حواليك.</p>
+  <button id="enter" disabled>لحظة، الغابة عم تكبر…</button>
+  <p class="keys mouse">للمشي W A S D أو الأسهم، للنظر اسحب بالماوس، للطيران Space، للركض Shift</p>
+  <p class="keys touch">للمشي حرّك إصبعك على يسار الشاشة، وللنظر على يمينها</p>
+</section>
+
+<header id="hud" hidden>
+  <div id="now" role="status"><b id="clock">18:00</b><span id="wname">صافي</span><span id="temp"></span></div>
+  <nav>
+    <button id="bWeather" aria-expanded="false" aria-controls="pWeather">الطقس والوقت</button>
+    <button id="bPlaces" aria-expanded="false" aria-controls="pPlaces">الأماكن</button>
+    <button id="bSound" aria-pressed="true">الصوت شغّال</button>
+  </nav>
+  <div id="pWeather" class="panel" hidden>
+    <div id="wlist" role="group" aria-label="اختار الطقس"></div>
+    <label class="row"><input type="checkbox" id="auto" checked> الطقس يتغيّر لحاله</label>
+    <label for="time">وقت اليوم</label>
+    <input type="range" id="time" min="0" max="24" step="0.05" dir="ltr">
+    <label class="row"><input type="checkbox" id="flow" checked> الوقت يمشي</label>
+  </div>
+  <div id="pPlaces" class="panel" hidden></div>
+</header>
+<button id="fly" hidden>طيران</button>
+<div id="stick" hidden><i></i></div>
+<p id="hint" hidden></p>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="shaders.js"></script>
+<script src="flora.js"></script>
+<script src="sound.js"></script>
+<script src="world.js"></script>
+</body>
+</html>
