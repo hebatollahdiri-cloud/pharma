@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Chapter writer</title>
-<meta name="claude:search" content="A writing tool that turns a rough description of an event and its feelings into a finished book chapter. A person tells what happened, answers tailored interview questions one at a time, reviews the collected details, picks a style, and Claude writes the chapter, which can then be revised, edited and downloaded. Looks like an open book on burgundy cloth. Also: memoir writer, story generator, ghostwriter.">
+<meta name="claude:search" content="A writing tool that turns a rough description of an event and its feelings into a finished book chapter. A person tells what happened, answers tailored interview questions one at a time, reviews the collected details, picks a language and style, and Claude writes the chapter, in Arabic by default; an approved Arabic chapter can be translated into English, revised, edited and downloaded. Looks like an open book on burgundy cloth. Also: memoir writer, story generator, ghostwriter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
@@ -48,7 +48,7 @@ legend{padding:0;margin-bottom:6px}
 .qa{margin-bottom:18px}.qa textarea{font-size:16px;padding:8px 12px}
 .msg{background:var(--sky);color:#22131a;padding:12px 16px;border-radius:6px}
 .read{grid-template-columns:minmax(0,8fr) minmax(0,4fr)}
-.read .right{order:-1;display:block}.read .left{border:0;border-inline-start:1px solid var(--line)}
+.read .right::before{height:28px}.read .right{order:-1;display:block}.read .left{border:0;border-inline-start:1px solid var(--line)}
 .read .left>*{margin-bottom:18px}
 .prose{font:18px/1.75 var(--serif);max-width:66ch;margin-top:28px;overflow-wrap:anywhere}
 .prose p{margin:0 0 1em}.prose .br{text-align:center;color:var(--soft)}
@@ -71,6 +71,8 @@ const EX=[
  ['A phone call','A woman gets a call at work: she got the job she had given up on. She can’t tell anyone because her best friend applied for it too, and that friend is sitting at the next desk, bringing her coffee.'],
  ['A small disaster','At my cousin’s wedding I dropped the cake in front of everyone. Total silence, then my grandmother laughed so hard she had to sit down. I went from wanting to vanish to laughing with her.']];
 const BASIC=[['People','Who was there, and what are they to each other?'],['Place','Where does it happen? What would someone notice first on walking in?'],['Time','When is it: the year, the season, the hour?'],['Events','What happens, step by step, from the first moment to the last?'],['Turning point','At which exact moment does everything change?'],['Feeling','What does the feeling do in the body, and what is kept hidden from the others?'],['Words','What was said out loud? Give any lines you remember or want.'],['Ending','How should the reader feel on the last line?']].map(([topic,q])=>({topic,q,hint:'',options:[],a:''}));
+const BASIC_AR=[['الأشخاص','من كان حاضراً، وما علاقة كل واحد بالآخر؟'],['المكان','أين يحدث ذلك؟ ما أول ما يلفت النظر عند الدخول؟'],['الزمن','متى حدث: السنة، الفصل، الساعة؟'],['الأحداث','ماذا يحدث خطوة بخطوة، من اللحظة الأولى إلى الأخيرة؟'],['نقطة التحول','في أي لحظة بالضبط يتغير كل شيء؟'],['الشعور','كيف يظهر الشعور في الجسد، وما الذي بقي مخفياً عن الآخرين؟'],['الكلام','ما الذي قيل بصوت مسموع؟ اذكر أي جمل تتذكرها أو تريدها.'],['النهاية','بماذا يجب أن يشعر القارئ عند السطر الأخير؟']].map(([topic,q])=>({topic,q,hint:'',options:[],a:''}));
+const LANGS=[['Modern Standard Arabic','العربية الفصحى'],['Modern Standard Arabic for the narration, with dialogue in Syrian Arabic dialect','فصحى، والحوار باللهجة السورية'],['English','English'],['French','Français'],['Turkish','Türkçe'],['','Same as I write in']];
 const SET={pov:['As told','First person (I)','Third person (he, she, they)','Second person (you)'],tense:['Past','Present'],length:['Short, about 800 words','Medium, about 1,500 words','Long, about 2,500 words'],tone:['Match the feeling','Tender','Raw and honest','Suspenseful','Funny','Poetic','Dark','Hopeful']};
 const LABEL={pov:'Who tells it',tense:'Tense',length:'Length',tone:'Tone'};
 const FIX=['More emotional','More dialogue','Slower, with more detail','Simpler words','Shorter','Longer','Stronger opening','Stronger ending'];
@@ -78,7 +80,7 @@ const ERR={not_granted:'Claude needs your permission to ask questions and write.
 const errText=e=>ERR[e?.code]||'Something interrupted Claude. Your work is saved; please try again.';
 
 let lib={},S,view='start',busy='',msg='',ctl=null,editing=false,confirmId='',sample=null,dl=null,dict=null,mic=false,col=null,touched=false;
-const fresh=()=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),story:'',kind:'true',lang:'',title:'',note:'',qs:[],i:0,checked:false,set:{pov:SET.pov[0],tense:SET.tense[0],length:SET.length[1],tone:SET.tone[0]},style:'',after:'',vs:[],v:0,view:'start',updated:0});
+const fresh=()=>({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),story:'',kind:'true',lang:LANGS[0][0],title:'',note:'',qs:[],i:0,checked:false,set:{pov:SET.pov[0],tense:SET.tense[0],length:SET.length[1],tone:SET.tone[0]},style:'',after:'',vs:[],v:0,view:'start',updated:0});
 S=fresh();
 
 // Saving: this browser first, then the viewer's private store
@@ -133,7 +135,7 @@ async function run(label,c,work){
 const begin=()=>run('Reading what you wrote, and working out what to ask…',S,async c=>{
   const p=`You are a warm, perceptive ghostwriter interviewing someone before writing one book chapter for them. ${kindText(c)}\n\n${known(c)}\n\nWrite the questions you need answered to write a vivid, specific chapter. Check these areas and ask only about what is missing or thin: the people and their relationships; the place; the time; the order of events; what was at stake; the turning point; how the feeling lived in the body and what was hidden; sounds, smells, objects; words spoken; how it ends and what it means now. Ask 6 to 9 questions, one thing per question, in a natural order, plain and gentle, tied to their own details. Never re-ask what they already said. Write everything in ${c.lang||'the language they wrote in'}.\n\n${shape}`;
   let r;try{r=await ask((s,signal)=>s.json(p,{signal,cache:false}))}catch(e){if(e.code!=='invalid_json')throw e}
-  const q=clean(r);c.qs=q.length?q:structuredClone(BASIC);c.title=String(r?.title||'');c.note=String(r?.note||'');c.i=0;c.checked=false;if(S===c)go('ask');save(c)});
+  const q=clean(r);c.qs=q.length?q:structuredClone(/Arabic/.test(c.lang)?BASIC_AR:BASIC);c.title=String(r?.title||'');c.note=String(r?.note||'');c.i=0;c.checked=false;if(S===c)go('ask');save(c)});
 const finish=()=>{if(S.checked||!S.qs.some(q=>q.a.trim())){go('review');save();return}
   return run('Checking whether anything is still missing…',S,async c=>{
   c.checked=true;
@@ -142,25 +144,30 @@ const finish=()=>{if(S.checked||!S.qs.some(q=>q.a.trim())){go('review');save();r
   if(q.length){c.i=c.qs.length;c.qs.push(...q)}
   if(S===c)go(q.length?'ask':'review');save(c)})};
 const parse=t=>{t=t.trim();const m=t.match(/^#+\s*(.+)\n+/);return m?{title:m[1].trim(),text:t.slice(m[0].length).trim()}:{title:'',text:t}};
-function addVersion(c,o){c.vs=c.vs.slice(0,c.v+1);c.vs.push(o);while(c.vs.length>8||c.vs.length>1&&new Blob([JSON.stringify(c)]).size>2e5)c.vs.shift();c.v=c.vs.length-1;c.title=o.title||c.title;save(c)}
+const vid=()=>Math.random().toString(36).slice(2,9),arabic=t=>/[\u0600-\u06ff]/.test(t);
+// Approved originals outlive drafts when old versions are dropped
+function addVersion(c,o){o.id=vid();c.vs.push(o);while(c.vs.length>8||c.vs.length>1&&new Blob([JSON.stringify(c)]).size>2e5){const i=c.vs.findIndex(x=>!x.ok&&x!==o);c.vs.splice(i<0?0:i,1)}c.v=c.vs.length-1;c.title=o.title||c.title;save(c)}
 const CRAFT='Craft: open inside a concrete moment. Show feeling through action, body, objects and what is left unsaid, before naming it. Use specific details from the material. Vary sentence length. Let dialogue sound like real people. Avoid clichés, stock metaphors, moralising and a neat summary at the end. Format: first line "# " and the chapter title, then plain paragraphs separated by blank lines, with a line containing only "* * *" for a scene break. No other Markdown and no comments about the work.';
 const truth=c=>c.kind==='true'?'It is a true story: do not invent events, people, facts or quotations. Connect and deepen what was given; where a detail is unknown, write around it.':'It is fiction: you may invent supporting details that fit, but never contradict what was given.';
-function stream(c,label,prompt,label2,keep=''){
+function stream(c,label,prompt,label2,keep='',extra={}){
   return run(label,c,async()=>{
     view='chapter';c.live=keep;draw();
     try{
       const r=await ask((s,signal)=>s(prompt,{signal,cache:false,modelTier:'complex',onText:({text})=>{c.live=keep+text;if(S===c&&view==='chapter')live(c)}}));
-      delete c.live;const o=parse(keep+r.text);addVersion(c,{...o,title:o.title||c.title,label:label2,cut:r.truncated});
+      delete c.live;const o=parse(keep+r.text);addVersion(c,{...extra,...o,title:o.title||c.title,label:label2,cut:r.truncated});
     }catch(e){
       const part=e.text?parse(keep+e.text):null;delete c.live;
-      if(part?.text&&part.text.length>keep.length)addVersion(c,{...part,title:part.title||c.title,label:label2+' (stopped early)',cut:true});
+      if(part?.text&&part.text.length>keep.length)addVersion(c,{...extra,...part,title:part.title||c.title,label:label2+' (stopped early)',cut:true});
       else if(!c.vs.length&&S===c)view='review';
       throw e}
   })}
-const writeIt=()=>{const c=S,s=c.set,prev=lib[c.after],pv=prev?.vs?.[prev.v];
+const writeIt=()=>{const c=S,s=c.set,prev=lib[c.after],pl=prev?.vs?.[prev.v],pv=prev?.vs?.find(x=>pl.src&&x.id===pl.src)||pl;
   stream(c,'Writing your chapter…',`You are an accomplished author. Write one complete, polished book chapter from the material below.\n${truth(c)}\n${CRAFT}\n\nNarration: ${s.pov==='As told'?'the point of view the person used':s.pov}. Tense: ${s.tense.toLowerCase()}. Length: ${s.length.toLowerCase()}. Tone: ${s.tone==='Match the feeling'?'let it follow the feelings described':s.tone}.${c.style?' Style wishes: '+c.style:''}\nLanguage: ${c.lang||'the language the person wrote in'}, in its natural literary register.${pv?`\n\nThis follows an earlier chapter. Keep names, voice and facts consistent and do not repeat it. PREVIOUS CHAPTER "${pv.title}":\n${pv.text.slice(-15000)}`:''}\n\nMATERIAL\n${known(c)}`,c.vs.length?'Rewritten from details':'First draft')};
-const revise=how=>{const c=S,o=c.vs[c.v];stream(c,'Rewriting…',`You are an accomplished author revising a chapter for its owner. Apply their request fully, keep what already works, and return the whole chapter in its current language.\n${truth(c)}\n${CRAFT}\n\nREQUEST: ${how}\n\nMATERIAL\n${known(c)}\n\nCURRENT CHAPTER\n# ${o.title}\n\n${o.text}`,how.slice(0,60))};
-const more=()=>{const c=S,o=c.vs[c.v],k='# '+(o.title||'Chapter')+'\n\n'+o.text;stream(c,'Finishing the chapter…',`The chapter below stops before its end. Write only the text that comes next, starting exactly where it stops and carrying on to a proper ending. No title, no comments.\n${truth(c)}\n\nMATERIAL\n${known(c)}\n\nCHAPTER SO FAR\n${k}`,'Finished',k+'\n\n')};
+const link=o=>o.src?{src:o.src}:{};
+const translate=()=>{const c=S,o=c.vs[c.v];o.id=o.id||vid();o.ok=true;save(c);
+  return stream(c,'Translating into English…',`You are an award-winning literary translator. The author has approved this chapter. Translate all of it into natural, polished literary English that reads as if it had been written in English. Keep every event, image, line of dialogue, paragraph and scene break; add and drop nothing. Carry idioms, proverbs and dialect over by their effect, not word for word. Keep names, spelled in the usual English way. Format: first line "# " and the translated title, then plain paragraphs separated by blank lines, with "* * *" alone on a line where the original has it. No comments or translator's notes.\n\nAPPROVED CHAPTER\n# ${o.title}\n\n${o.text}`,'English translation','',{src:o.id})};
+const revise=how=>{const c=S,o=c.vs[c.v];stream(c,'Rewriting…',`You are an accomplished author revising a chapter for its owner. Apply their request fully, keep what already works, and return the whole chapter in its current language.\n${truth(c)}\n${CRAFT}\n\nREQUEST: ${how}\n\nMATERIAL\n${known(c)}\n\nCURRENT CHAPTER\n# ${o.title}\n\n${o.text}`,how.slice(0,60),'',link(o))};
+const more=()=>{const c=S,o=c.vs[c.v],orig=c.vs.find(x=>o.src&&x.id===o.src),k='# '+(o.title||'Chapter')+'\n\n'+o.text;stream(c,'Finishing the chapter…',`The chapter below stops before its end. Write only the text that comes next, starting exactly where it stops and ${orig?'translating the rest of the ORIGINAL faithfully into literary English until its end':'carrying on to a proper ending in the same language'}. No title, no comments.${orig?'\n\nORIGINAL\n'+orig.text:''}\n${truth(c)}\n\nMATERIAL\n${known(c)}\n\nCHAPTER SO FAR\n${k}`,'Finished',k+'\n\n',link(o))};
 
 // Drawing
 const prose=t=>t.split(/\n\s*\n/).filter(x=>x.trim()).map(x=>/^\s*(\*\s*){3}$/.test(x)?'<p class="br">* * *</p>':`<p dir="auto">${esc(x.trim())}</p>`).join('');
@@ -169,10 +176,14 @@ const note=()=>(S.note&&view!=='chapter'?`<p class="msg" dir="auto">${esc(S.note
 const waiting=()=>`<p class="wait" role="status">${esc(busy)}</p><div><button data-do="stop">Stop</button></div>`;
 const micB=()=>`<button id="mic" data-do="mic" ${dict?'':'hidden'}>${mic?'Stop speaking':'Speak instead'}</button>`;
 const facts=()=>`<ul class="facts"><li><button data-do="tostart"><b>Your story</b><span dir="auto">${esc(S.story)}</span></button></li>${S.qs.map((q,i)=>`<li><button data-do="q" data-i="${i}" class="${i===S.i?'now':''}" ${i===S.i?'aria-current="step"':''}><b dir="auto">${esc(q.topic)}</b><span dir="auto">${esc(q.a||(i===S.i?'Answering now':'Not answered yet'))}</span></button></li>`).join('')}</ul>`;
+const lingo=o=>{const en=S.vs.findLast(x=>o.id&&x.src===o.id);
+  if(o.src)return S.vs.some(x=>x.id===o.src)?`<div><p>This is the English version.</p><button data-do="show" data-id="${esc(o.src)}">Back to the original</button></div>`:'';
+  if(!arabic(o.text)||o.cut)return '';
+  return en?`<div><p>You approved this version.</p><div class="row"><button class="go" data-do="show" data-id="${esc(en.id)}">See it in English</button><button data-do="translate">Translate again</button></div></div>`:`<div><h2>Happy with it?</h2><p>Make any changes first. Once you approve this version, it gets translated into English and the original is kept.</p><button class="go" data-do="translate">Approve and translate to English</button></div>`};
 const V={
 start:()=>`<div class="book"><section class="left"><h2>From a feeling to a chapter</h2><p>Tell it roughly, in any language and any order. You’ll be asked for the details that are missing, then your chapter gets written from everything you said.</p><p class="soft">Need a push? Start from an example:</p><div class="row">${EX.map((e,i)=>`<button data-do="ex" data-i="${i}">${e[0]}</button>`).join('')}</div></section>
 <section class="right"><h2>What happened, and how did it feel?</h2>${note()}<textarea id="story" data-k="story" dir="auto" aria-label="What happened, and how did it feel?" placeholder="It was the day that…" ${busy?'disabled':''}>${esc(S.story)}</textarea>
-${busy?waiting():`<div class="two"><fieldset><legend>Is it real?</legend><div class="seg"><button data-do="kind" data-v="true" aria-pressed="${S.kind==='true'}">It happened</button><button data-do="kind" data-v="fiction" aria-pressed="${S.kind!=='true'}">It’s fiction</button></div></fieldset><label for="lang">Chapter language<input id="lang" data-k="lang" value="${esc(S.lang)}" placeholder="Same as I write in"></label></div>
+${busy?waiting():`<div class="two"><fieldset><legend>Is it real?</legend><div class="seg"><button data-do="kind" data-v="true" aria-pressed="${S.kind==='true'}">It happened</button><button data-do="kind" data-v="fiction" aria-pressed="${S.kind!=='true'}">It’s fiction</button></div></fieldset><label for="lang">Chapter language<select id="lang" data-k="lang">${(LANGS.some(l=>l[0]===S.lang)?LANGS:[[S.lang,S.lang],...LANGS]).map(l=>`<option value="${esc(l[0])}" ${l[0]===S.lang?'selected':''}>${esc(l[1])}</option>`).join('')}</select></label></div>
 <div class="row"><button class="go" data-do="begin">${S.qs.length?'Ask me new questions':'Ask me the questions'}</button>${S.qs.length?'<button data-do="resume">Back to my answers</button>':''}${micB()}</div>`}</section></div>`,
 ask:()=>{const q=S.qs[S.i],n=S.qs.length,last=S.i===n-1;return `<div class="book"><section class="left"><h2>What I know so far</h2>${facts()}</section>
 <section class="right">${busy?waiting():`<div class="bar" role="progressbar" aria-label="Questions" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${S.i+1}" style="margin-inline-end:44px"><i style="width:${(S.i+1)/n*100}%"></i></div><span class="soft">Question ${S.i+1} of ${n}</span><h2 dir="auto">${esc(q.q)}</h2>${note()}${q.hint?`<p class="soft" dir="auto" style="margin:0">${esc(q.hint)}</p>`:''}
@@ -186,7 +197,7 @@ ${prev.length?`<label for="after">Does it continue an earlier chapter?<select id
 <div class="row"><button class="go" data-do="write">${S.vs.length?'Write it again':'Write my chapter'}</button>${S.qs.length?'<button data-do="resume">Back to the questions</button>':''}${S.vs.length?'<button data-do="chapter">See the chapter</button>':''}</div></section></div>`},
 chapter:()=>{const o=S.vs[S.v];if(busy)return `<div class="book read"><section class="right"><h2 id="lt" dir="auto"></h2><div class="prose" id="lb"></div></section><section class="left">${waiting()}</section></div>`;
 return `<div class="book read"><section class="right">${editing?`<label for="etitle">Title<input id="etitle" dir="auto" value="${esc(o.title)}"></label><textarea id="edit" dir="auto" aria-label="Chapter text">${esc(o.text)}</textarea><div class="row" style="margin-top:16px"><button class="go" data-do="editsave">Save my edits</button><button data-do="editcancel">Discard edits</button></div>`:`<h2 dir="auto">${esc(o.title)}</h2><div class="prose">${prose(o.text)}</div>${o.cut?'<p class="msg">The chapter stops before its end.</p><button class="go" data-do="more">Finish the chapter</button>':''}`}</section>
-<section class="left">${note()}${editing?'<p class="soft">Edit freely. Your earlier version is kept.</p>':`<div><h2>Change something</h2><div class="row">${FIX.map((f,i)=>`<button data-do="fix" data-i="${i}">${f}</button>`).join('')}</div></div>
+<section class="left">${note()}${editing?'<p class="soft">Edit freely. Your earlier version is kept.</p>':`${lingo(o)}<div><h2>Change something</h2><div class="row">${FIX.map((f,i)=>`<button data-do="fix" data-i="${i}">${f}</button>`).join('')}</div></div>
 <label for="how">Or say it in your words<textarea id="how" dir="auto" placeholder="Make the goodbye longer, and end on the car">${esc(S.how||'')}</textarea></label><button class="go" data-do="revise">Rewrite it</button>
 ${S.vs.length>1?`<label for="ver">Version<select id="ver">${S.vs.map((x,i)=>`<option value="${i}" ${i===S.v?'selected':''}>${i+1}. ${esc(x.label)}</option>`).join('')}</select></label>`:''}
 <div class="row"><button data-do="edit">Edit by hand</button><button data-do="copy">Copy</button>${dl?'<button data-do="docx">Download Word</button><button data-do="txt">Download text</button>':''}</div>
@@ -215,10 +226,11 @@ const DO={
  next:()=>{if(S.i<S.qs.length-1){S.i++;go('ask');save()}else finish()},
  skip:()=>{S.qs[S.i].a='';DO.next()},prev:()=>{S.i--;go('ask');save()},
  review:()=>{go('review');save()},write:()=>{save();writeIt()},chapter:()=>go('chapter'),
+ translate:()=>translate(),show:b=>{S.v=S.vs.findIndex(x=>x.id===b.dataset.id);S.title=S.vs[S.v].title;save();go('chapter')},
  stop:()=>leave(),more:()=>more(),
  fix:b=>revise(FIX[b.dataset.i]),revise:()=>{const h=$('how').value.trim();if(!h){$('how').focus();return}S.how='';revise(h)},
  edit:()=>{editing=true;draw();$('edit').focus()},editcancel:()=>{editing=false;draw()},
- editsave:()=>{const o=S.vs[S.v],title=$('etitle').value.trim(),text=$('edit').value.trim();editing=false;if(text&&(text!==o.text||title!==o.title))addVersion(S,{title,text,label:'My edits',cut:false});draw()},
+ editsave:()=>{const o=S.vs[S.v],title=$('etitle').value.trim(),text=$('edit').value.trim();editing=false;if(text&&(text!==o.text||title!==o.title))addVersion(S,{...link(o),title,text,label:'My edits',cut:!!o.cut});draw()},
  copy:async b=>{const o=S.vs[S.v];try{await navigator.clipboard.writeText(o.title+'\n\n'+o.text);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent='Copy',1800)},
  docx:()=>download('docx'),txt:()=>download('txt'),
  sequel:()=>{const p=S;S=fresh();Object.assign(S,{after:p.id,kind:p.kind,lang:p.lang,style:p.style,set:{...p.set}});go('start');$('story').focus()},
