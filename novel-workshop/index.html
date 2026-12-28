@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>ورشة الرواية</title>
-<meta name="claude:search" content="An Arabic novel-editing workshop. A writer pastes or uploads a full draft, the page splits it into chapters, Claude reads it and remembers characters, events and the author's voice, then the two improve the narration passage by passage, the writer's text beside a suggested version. Finished chapters can be translated into English and the book downloaded. Calm ivory and sage look with rounded glass cards and a bottom tab bar. Also: manuscript editor, line editor, co-writer.">
+<meta name="claude:search" content="An Arabic novel-editing workshop. A writer tells what happens by typing or speaking and it becomes narrated prose, or brings a full draft that the page splits into chapters; Claude reads it and remembers characters, events and the author's voice, then the two improve the narration passage by passage, the writer's text beside a suggested version. Finished chapters can be translated into English and the book downloaded. Calm ivory and sage look with rounded glass cards and a bottom tab bar. Also: manuscript editor, line editor, co-writer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap">
 <style>
@@ -28,7 +28,7 @@ input,textarea,select{font-size:16px;color:var(--ink);background-color:var(--fie
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(155,169,134,.35)}
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23666B5E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 16px center;padding-inline-end:38px}
 textarea{resize:vertical;line-height:1.9;field-sizing:content;max-height:70vh}
-#draft{min-height:260px}#mine,#prop{min-height:300px;font-size:17px;line-height:2.05;padding:16px 18px}
+#draft{min-height:260px}#mine,#prop,#how.big{min-height:300px;font-size:17px;line-height:2.05;padding:16px 18px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{margin-inline-start:auto}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
@@ -49,11 +49,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 .prose{font-size:18px;line-height:2.1;white-space:pre-wrap;overflow-wrap:anywhere}
 .wait{font-size:19px;font-weight:300}
 details{border-radius:18px;background:rgba(255,255,255,.5);padding:0 16px}details[open]{padding-bottom:16px}summary{cursor:pointer;min-height:46px;padding-block:10px;font-size:15px}details>*+*{margin-top:12px}
+.alt{padding:4px 22px;border-radius:26px;background:var(--glass)}.alt[open]{padding-bottom:22px}
 .tabs{position:fixed;z-index:15;inset-inline:0;bottom:0;padding:0 10px 10px;pointer-events:none}
 .tabs>div{pointer-events:auto;max-width:440px;margin:auto;display:flex;padding:7px;border-radius:30px;background:rgba(255,255,255,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid #fff;box-shadow:0 18px 40px -18px rgba(46,50,41,.35)}
 .tabs button{flex:1;display:grid;justify-items:center;gap:1px;padding:4px 0;border:0;background:none;box-shadow:none;color:var(--mute);font-size:13px;line-height:1.4}.tabs svg.i{padding:4px 12px;width:46px;height:30px;border-radius:14px}.tabs [aria-current]{color:var(--ink);font-weight:500}.tabs [aria-current] svg{background:var(--ink);color:#fff}
-@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px}#mine,#prop{min-height:200px}}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px}#mine,#prop,#how.big{min-height:200px}}
 @media(prefers-reduced-motion:no-preference){.wait{animation:w 1.8s ease-in-out infinite alternate}@keyframes w{to{opacity:.45}}}
+.mic{display:inline-flex;align-items:center;gap:8px}.mic[aria-pressed=true]{background:var(--risk);border-color:var(--risk);color:#fff}.hint{font-size:14px;color:var(--mute);flex:1 1 160px}
+textarea[dir=auto]:placeholder-shown{direction:rtl;text-align:right}
+#told{min-height:220px;font-size:17px;line-height:2.05;padding:16px 18px}
 </style></head><body>
 <header><h1>ورشة الرواية</h1><span id="saved" role="status"></span></header>
 <main id="app"><p class="soft">جارٍ فتح الورشة…</p></main>
@@ -78,7 +82,8 @@ const ERR={none:'لا يمكن الوصول إلى Claude من هنا. المط�
 const errText=e=>ERR[e?.code]||'انقطع الاتصال بـ Claude. كل شيء محفوظ، وتمكن المحاولة مرة أخرى.';
 
 /* ---- records: k:'n' novel, k:'c' chapter ---- */
-let R={},view='home',nid='',cid='',bi=0,draft='',cut=null,busy='',msg='',ctl=null,sample=null,dl=null,col=null,idb=null,armed='',liveT='';
+let R={},view='home',nid='',cid='',bi=0,draft='',cut=null,busy='',msg='',ctl=null,sample=null,dl=null,col=null,idb=null,armed='',liveT='',told='',toldTo='';
+try{told=localStorage.getItem('nw-told')||''}catch{}
 const dirty=new Set(),timers={},writing={};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const N=()=>R[nid],C=()=>R[cid],B=()=>C()?.blocks[bi];
@@ -98,14 +103,34 @@ async function write(r){
   const again=writing[r.id]===2;writing[r.id]=0;if(!R[r.id])col.doc(r.id).delete().catch(()=>{});else if(again)push(r)}
 async function drop(id){clearTimeout(timers[id]);if(col)await col.doc(id).delete();delete R[id];await tx('readwrite',s=>s.delete(id)).catch(()=>{})}
 async function connect(){
-  const c=window.claude;if(!c?.use)return;c.use('downloads').then(x=>{dl=x;if(view==='novel'&&!busy)draw()});
+  const c=window.claude;if(!c?.use)return;c.use('dictation').then(wireDict);c.use('downloads').then(x=>{dl=x;if(view==='novel'&&!busy&&!mic)draw()});
   const [db,user]=await Promise.all([c.use('db'),c.use('user')]),id=await user?.id();if(!db||!id)return;
   try{const k=db.collection('data/users/'+id),snap=await k.get(),seen=new Set();let ch=false;
     for(const d of snap.docs){const r=structuredClone(d.data());seen.add(d.id);const l=R[d.id];if(!dirty.has(d.id)&&(!l||r.updated>l.updated)){r.synced=true;R[d.id]=r;local(r);ch=true}}
     if(!snap.metadata.fromCache)for(const x of Object.keys(R))if(R[x].synced&&!seen.has(x)&&!dirty.has(x)){delete R[x];tx('readwrite',s=>s.delete(x)).catch(()=>{});ch=true}
     col=k;for(const r of Object.values(R))if(!r.synced)push(r);
-    if(ch&&!busy&&!(view==='home'&&draft))draw();
+    if(ch&&!busy&&!mic&&!(view==='home'&&(draft||told)))draw();
   }catch{$('saved').textContent='محفوظ في هذا المتصفح فقط'}}
+
+/* ---- voice: the platform's dictation, else the browser's own ---- */
+let dict=null,dictBad=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition,srBad=false,rec=null,mic='',part='',micMsg='',sl=0;const SLANG=['ar-LB','ar-SA','ar'];
+const useDict=()=>dict&&!dictBad,canMic=()=>useDict()||SR&&!srBad;
+const micB=id=>`<button class="mic" data-do="mic" data-mic="${id}"></button><span class="hint" data-hint="${id}" role="status"></span>`;
+function micUI(){for(const b of app.querySelectorAll('[data-mic]')){const on=mic===b.dataset.mic;b.hidden=!canMic();b.setAttribute('aria-pressed',on);b.innerHTML=ico(on?'stop':'mic')+(on?'إيقاف التسجيل':'تسجيل صوتي')}
+  for(const h of app.querySelectorAll('[data-hint]'))h.textContent=mic===h.dataset.hint?part||'الاستماع جارٍ…':micMsg||(canMic()?'':'للتسجيل هنا: زر الميكروفون في لوحة مفاتيح الهاتف.')}
+function heard(t){const e=$(mic);if(!e||!t.trim())return;e.value=(e.value.trimEnd()+' '+t.trim()).trim();e.dispatchEvent(new Event('input',{bubbles:true}));e.scrollTop=e.scrollHeight}
+function micEnd(m=''){mic='';part='';rec=null;micMsg=m;micUI()}
+function micStart(id){mic=id;part='';micMsg='';
+  if(useDict()){dict.start({language:'ar'}).catch(e=>{if(e?.code==='unavailable'){dictBad=true;micEnd(canMic()?'تمكن المحاولة مرة أخرى الآن.':'')}else if(e?.code==='not_granted'){dictBad=srBad=true;micEnd('التسجيل غير مسموح لهذه الصفحة. الكتابة متاحة دائماً.')}else micEnd(e?.code==='stopped'||e?.code==='dismissed'?'':'تعذّر التسجيل الآن. تمكن المحاولة بعد قليل.')})}
+  else{const x=rec=new SR();x.lang=SLANG[sl];x.continuous=true;x.interimResults=true;
+    x.onresult=e=>{part='';for(let i=e.resultIndex;i<e.results.length;i++){const q=e.results[i];if(q.isFinal)heard(q[0].transcript);else part+=q[0].transcript}micUI()};
+    x.onerror=e=>{if(e.error==='language-not-supported'&&sl<SLANG.length-1){sl++;x.lang=SLANG[sl]}else if(e.error!=='no-speech'){x.done=true;if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){srBad=true;x.why='التسجيل غير متاح هنا. الكتابة متاحة دائماً، وكذلك ميكروفون لوحة المفاتيح.'}else x.why='انقطع التسجيل. تمكن المحاولة مرة أخرى.'}};
+    x.onend=()=>{if(rec!==x)return;if(x.done){micEnd(x.why);x.ok?.()}else try{x.start()}catch{micEnd()}};
+    try{x.start()}catch{micEnd('تعذّر التسجيل الآن.')}}
+  micUI()}
+async function micStop(){if(!mic)return;if(rec){const x=rec;x.done=true;await new Promise(ok=>{x.ok=ok;setTimeout(ok,1500);try{x.stop()}catch{ok()}});if(rec===x)micEnd()}else{await dict.stop().catch(()=>{});if(mic)micEnd()}}
+function wireDict(d){dict=d;if(!d)return;d.onPartial(({text})=>{part=text;micUI()});d.onFinal(({text})=>heard(text));
+  d.onState(({state,reason})=>{if(state!=='idle'||rec||!mic)return;if(reason==='unavailable')dictBad=true;micEnd(reason==='upstream_error'||reason==='rate_limited'?'انقطع التسجيل. تمكن المحاولة مرة أخرى.':'')});micUI()}
 
 /* ---- draft -> chapters -> passages ---- */
 const HEAD=/^(#{1,3}\s+.+|(الفصل|فصل|الباب|القسم|الجزء|Chapter|CHAPTER|Part)\s+\S.{0,70}|(المقدمة|مقدمة|تمهيد|الخاتمة|خاتمة|Prologue|Epilogue))$/;
@@ -125,6 +150,13 @@ function build(){
   for(const c of cut){const all=passages(c.text),parts=[];let g=[],s=0;for(const b of all){if(g.length&&s+b.o.length>24000){parts.push(g);g=[];s=0}g.push(b);s+=b.o.length}parts.push(g);
     parts.forEach((blocks,i)=>{const r={id:uid('c'),k:'c',nid:n.id,title:c.title+(parts.length>1?` (${i+1})`:''),blocks,sum:'',en:''};n.order.push(r.id);save(r)})}
   save(n);nid=n.id;draft='';cut=null;go('novel')}
+const setTold=v=>{told=v;try{localStorage.setItem('nw-told',v)}catch{}};
+function tell(first){
+  if(told.trim().length<10){msg='المطلوب جملة أو جملتان على الأقل: ماذا يحدث، ومع من، وما الشعور.';draw();$('told')?.focus();return}
+  let n=R[toldTo];if(!n){n={id:uid('n'),k:'n',title:'رواية جديدة',add:'atmos',lang:'same',depth:'mid',goals:[0],voice:'',review:'',people:[],facts:'',conflicts:[],read:0,order:[]}}
+  const c={id:uid('c'),k:'c',nid:n.id,title:$('ttitle')?.value.trim()||`الفصل ${n.order.length+1}`,blocks:[{o:'',t:'',ok:false,told:1,how:told.trim()}],sum:'',en:''};
+  n.order.push(c.id);save(c);save(n);nid=n.id;cid=c.id;bi=0;setTold('');go('chapter');first==='ask'?inquire():suggest()}
+const readable=n=>{const cs=chapters(n),i=cs.findIndex(c=>!textOf(c));return i<0?cs.length:i};
 const lib=(src,g)=>window[g]?Promise.resolve(window[g]):new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(window[g]);s.onerror=no;document.head.append(s)});
 async function readFile(f){
   if(!f)return;msg='';
@@ -143,7 +175,7 @@ const step=t=>{busy=t;const w=$('wait');if(w)w.textContent=t};
 const people=n=>n.people.map(p=>`- ${p.name}${p.en?' ('+p.en+')':''}: ${p.info}`).join('\n').slice(0,9000);
 const memory=(n,c)=>{const i=n.order.indexOf(c.id);return `NOVEL: ${n.title}\nAUTHOR'S VOICE: ${n.voice||'(infer from the passage)'}\nCHARACTERS:\n${people(n)||'(not read yet)'}\nFACTS TO KEEP: ${(n.facts||'-').slice(0,4000)}\nSTORY SO FAR:\n${chapters(n).slice(0,i).map(x=>x.title+': '+(x.sum||'')).join('\n').slice(-7000)||'(this is the start)'}\nTHIS CHAPTER: ${c.title}. ${c.sum||''}`};
 const reading=()=>run('قراءة الرواية…',async()=>{
-  const n=N(),cs=chapters(n);if(n.read>=cs.length)n.read=0;
+  const n=N(),cs=chapters(n).slice(0,readable(n));if(n.read>=cs.length)n.read=0;
   while(n.read<cs.length){let j=n.read,len=0;const pack=[];while(j<cs.length&&(!pack.length||len+textOf(cs[j]).length<45000)&&pack.length<8){const t=textOf(cs[j]);pack.push(`### ${j+1}. ${cs[j].title}\n${t}`);len+=t.length;j++}
     step(`قراءة الفصول ${n.read+1} إلى ${j} من ${cs.length}…`);
     const r=await ask((s,signal)=>s.json(`You are an experienced Arabic literary editor reading a novel draft in order, building the memory a co-writer needs. The author already has the full story and wants help with the NARRATION only.\n\nMEMORY SO FAR\nVoice: ${n.voice||'-'}\nCharacters:\n${people(n)||'-'}\nFacts: ${n.facts||'-'}\nEarlier summaries: ${cs.slice(0,n.read).map(c=>c.title+': '+c.sum).join('\n').slice(-6000)||'-'}\n\nNEXT CHAPTERS\n${pack.join('\n\n')}\n\nReply with only JSON, all values in Arabic except "en": {"summaries":[{"n":chapter number,"s":"2-3 sentences: what happens and what changes"}],"people":[{"name":"","en":"usual English spelling of the name","info":"role, relationships, traits, manner of speech, in one or two sentences"}],"facts":"places, dates, ages, objects and rules that must stay consistent, compact, updated whole","voice":"the author's voice in 2-3 sentences: person, tense, sentence habits, register, what is distinctive and worth keeping","review":"honest view of the narration in 3-5 sentences: what works, then the weaknesses that recur, with a short quoted example","conflicts":["a contradiction in the story, naming the chapters"]}. In "people" return only new characters, or ones whose info changed, with their full updated info. List only real contradictions; otherwise an empty list.`,{signal,cache:false}));
@@ -162,7 +194,7 @@ const inquire=()=>run('التفكير في ما ينقص هذا المقطع…'
 const suggest=()=>{const n=N(),c=C(),b=B(),i=bi;if(!b.t.trim()&&!(b.how||'').trim()){msg='المطلوب وصف ما يحدث في هذا المقطع أولاً.';draw();return}
   return run('كتابة الصياغة المقترحة…',async()=>{
   const liked=chapters(n).flatMap(x=>x.blocks).filter(x=>x.ok&&x!==b&&x.t!==x.o).slice(-2).map(x=>x.t.slice(0,1500)).join('\n---\n');
-  const p=`You are a master Arabic prose stylist co-writing a novel with its author. The story belongs to the author; you help with the narration. Stay in THEIR voice: it should read like them on their best day, not like you.\n${memory(n,c)}\n${liked?`\nPASSAGES THE AUTHOR APPROVED (match this taste):\n${liked}\n`:''}\nBEFORE THIS PASSAGE:\n${c.blocks.slice(0,i).map(x=>x.t).join('\n\n').slice(-1800)||'(chapter opening)'}\n\nAFTER IT:\n${c.blocks[i+1]?.t.slice(0,700)||'(chapter ending)'}\n\n${b.t.trim()?'PASSAGE TO REWORK:\n'+b.t:'WRITE A NEW PASSAGE HERE. What happens, from the author:\n'+b.how}\n${b.qs?.some(q=>q.a.trim())?'\nTHE AUTHOR ANSWERED:\n'+b.qs.filter(q=>q.a.trim()).map(q=>q.q+' '+q.a).join('\n')+'\n(These answers may be used even beyond the limit on additions.)\n':''}${b.p?'\nYOUR LAST SUGGESTION, which the author wants done differently:\n'+b.p+'\n':''}${b.t.trim()&&b.how?.trim()?'\nAUTHOR\'S DIRECTION (highest priority): '+b.how+'\n':''}${b.note?'\nEDITOR\'S NOTE: '+b.note+'\n':''}\nHOW FAR: ${b.t.trim()?DEPTH[n.depth][1]:'Match the length the moment deserves.'}\nADDITIONS: ${ADD[n.add][1]}\nREGISTER: ${LANG[n.lang][1]}\nAIMS: ${n.goals.map(g=>GOALS[g][1]).join('; ')||'the best narration for this moment'}.\nCraft: concrete and specific, varied sentences, correct Arabic grammar, no clichés or stock metaphors, no moralising, no explaining a feeling already shown. Do not repeat text from before or after.\nReply with only the passage, in plain paragraphs separated by blank lines. No title, no comments.`;
+  const p=`You are a master Arabic prose stylist co-writing a novel with its author. The story belongs to the author; you help with the narration. Stay in THEIR voice: it should read like them on their best day, not like you.\n${memory(n,c)}\n${liked?`\nPASSAGES THE AUTHOR APPROVED (match this taste):\n${liked}\n`:''}\nBEFORE THIS PASSAGE:\n${c.blocks.slice(0,i).map(x=>x.t).join('\n\n').slice(-1800)||'(chapter opening)'}\n\nAFTER IT:\n${c.blocks[i+1]?.t.slice(0,700)||'(chapter ending)'}\n\n${b.t.trim()?'PASSAGE TO REWORK:\n'+b.t:'TURN THE AUTHOR\'S TELLING INTO NARRATED PROSE HERE. It was typed or spoken freely, perhaps in dialect, out of order, with repetition or speech-recognition mistakes. Work out what is meant, put it in the best narrative order and cover everything in it; leave out remarks addressed to you, but follow them.\nTHE TELLING:\n'+b.how}\n${b.qs?.some(q=>q.a.trim())?'\nTHE AUTHOR ANSWERED:\n'+b.qs.filter(q=>q.a.trim()).map(q=>q.q+' '+q.a).join('\n')+'\n(These answers may be used even beyond the limit on additions.)\n':''}${b.p?'\nYOUR LAST SUGGESTION, which the author wants done differently:\n'+b.p+'\n':''}${b.t.trim()&&b.how?.trim()?'\nAUTHOR\'S DIRECTION (highest priority): '+b.how+'\n':''}${b.fix?.trim()?'\nWHAT THE AUTHOR WANTS CHANGED (highest priority): '+b.fix+'\n':''}${b.note?'\nEDITOR\'S NOTE: '+b.note+'\n':''}\nHOW FAR: ${b.t.trim()?DEPTH[n.depth][1]:'Write it as full scenes, usually longer than the telling, at the length the moments deserve.'}\nADDITIONS: ${ADD[n.add][1]}\nREGISTER: ${b.t.trim()||n.lang!=='same'?LANG[n.lang][1]:'Modern Standard Arabic narration even if the telling is in dialect, unless the surrounding novel is itself narrated in dialect. Dialogue may keep the dialect the author used.'}\nAIMS: ${n.goals.map(g=>GOALS[g][1]).join('; ')||'the best narration for this moment'}.\nCraft: concrete and specific, varied sentences, correct Arabic grammar, no clichés or stock metaphors, no moralising, no explaining a feeling already shown. Do not repeat text from before or after.\nReply with only the passage, in plain paragraphs separated by blank lines. No title, no comments.`;
   try{const r=await ask((s,signal)=>s(p,{signal,cache:false,modelTier:'complex',onText:({text})=>{liveT=text;const l=$('live');if(l&&B()===b){l.textContent=text;$('wait').hidden=true}}}));b.p=r.text.trim();b.cut=r.truncated;save(c)}
   catch(e){if(e.text&&e.code!=='refused'){b.p=e.text.trim();b.cut=true;save(c)}throw e}})};
 const translate=()=>run('الترجمة إلى الإنجليزية…',async()=>{const n=N(),c=C(),src=textOf(c),ps=src.split(/\n\n+/),parts=[];let a='';
@@ -176,27 +208,29 @@ const translate=()=>run('الترجمة إلى الإنجليزية…',async()=
 const note=()=>msg?`<p class="msg" role="alert">${esc(msg)}</p>`:'';
 const waiting=()=>`<p class="wait" id="wait" role="status">${esc(busy)}</p><div><button data-do="stop">إيقاف</button></div>`;
 const sel=(id,o,v)=>`<select id="${id}" data-n="${id.slice(1)}">${Object.entries(o).map(([k,x])=>`<option value="${k}" ${k===v?'selected':''}>${x[0]}</option>`).join('')}</select>`;
-const IC={home:'<path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM14 6l3.8-1 3.7 14-3.8 1z"/>',novel:'<path d="M4 6h16M4 12h16M4 18h10"/>',memory:'<path d="M12 6.5C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',opts:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',prev:'<path d="M9 5l7 7-7 7"/>',next:'<path d="M15 5l-7 7 7 7"/>'};
+const IC={mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',stop:'<rect x="6.500" y="6.500" width="11" height="11" rx="2"/>',home:'<path d="M5 4.5h4v15H5zM9 4.5h4v15H9zM14 6l3.8-1 3.7 14-3.8 1z"/>',novel:'<path d="M4 6h16M4 12h16M4 18h10"/>',memory:'<path d="M12 6.5C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',opts:'<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',prev:'<path d="M9 5l7 7-7 7"/>',next:'<path d="M15 5l-7 7 7 7"/>'};
 const ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const TABS=[['home','رواياتي'],['novel','الفصول'],['memory','الذاكرة'],['opts','الضبط']];
 const count=t=>words(t).toLocaleString('en');
-const readCard=()=>{const n=N(),t=chapters(n).length;if(busy&&view!=='chapter')return `<div class="card">${waiting()}</div>`;if(n.read>=t)return '';
+const readCard=()=>{const n=N(),t=readable(n);if(busy&&view!=='chapter')return `<div class="card">${waiting()}</div>`;if(n.read>=t)return '';
   return `<div class="card"><h3>${n.read?`قُرئ ${n.read} من ${t} فصل`:'الخطوة الأولى: قراءة الرواية'}</h3><div class="bar"><i style="width:${n.read/t*100}%"></i></div><p class="soft">حتى تنسجم الاقتراحات مع شخصياتك وأحداثك وصوتك. الرواية الطويلة تستهلك من استخدام حساب Claude، ويمكن الإيقاف والمتابعة لاحقاً.</p><div><button class="go" data-do="read">${n.read?'متابعة القراءة':'قراءة الرواية'}</button></div></div>`};
 const segs=()=>`<div class="seg">${[['chapter','المقاطع'],['whole','الفصل كاملاً'],['en','الإنجليزية']].map(([v,t])=>`<button data-do="tab" data-v="${v}" aria-pressed="${view===v}" ${busy?'disabled':''}>${t}</button>`).join('')}</div>`;
 const head=(sub,nav)=>{const c=C(),L=c.blocks.length;return `<div class="mnav">${nav?`<button class="rb" data-do="b" data-i="${bi-1}" aria-label="المقطع السابق" ${busy||!bi?'disabled':''}>${ico('prev')}</button>`:'<span class="rb" style="visibility:hidden"></span>'}<div><b>${esc(c.title)}</b><span class="soft">${sub}</span></div>${nav?`<button class="rb" data-do="b" data-i="${bi+1}" aria-label="المقطع التالي" ${busy||bi>=L-1?'disabled':''}>${ico('next')}</button>`:'<span class="rb" style="visibility:hidden"></span>'}</div>${segs()}`};
 const V={
-home:()=>{const ns=novels();return `<h2>${ns.length?'رواياتي':'روايتك، بسرد أجمل'}</h2>${note()}
-${ns.length?`<div class="card"><ul class="list">${ns.map(n=>{const cs=chapters(n),p=cs.length?Math.round(cs.reduce((a,c)=>a+pct(c),0)/cs.length):0;return `<li><button class="open" data-do="novel" data-id="${n.id}"><b>${esc(n.title)}</b><span class="soft">الفصول: ${cs.length}، المعتمد ${p}%</span><span class="bar"><i style="width:${p}%"></i></span></button><button class="${armed===n.id?'del':'quiet'}" data-do="del" data-id="${n.id}">${armed===n.id?'تأكيد الحذف نهائياً':'حذف'}</button></li>`}).join('')}</ul></div>`:''}
-<div class="card"><h3>${ns.length?'إضافة رواية':'المسودة'}</h3><textarea id="draft" dir="auto" aria-label="نص الرواية" placeholder="لصق الرواية كاملة، أو بعض فصولها">${esc(draft)}</textarea>
-<div class="row"><button class="go" data-do="cut">تقسيم إلى فصول</button><label class="file">اختيار ملف Word<input type="file" id="file" accept=".docx,.txt,.md"></label><button class="quiet" data-do="sample">تجربة بنص مثال</button></div></div>
-${ns.length?'':'<div class="card"><h3>كيف يجري العمل</h3><ol class="steps"><li>تُقسَّم المسودة إلى فصول ومقاطع قصيرة.</li><li>يقرأ Claude الرواية ويحفظ الشخصيات والأحداث وصوتك.</li><li>لكل مقطع صياغة مقترحة بجانب نصك، والقرار لك.</li><li>الفصل المعتمد يُترجم إلى الإنجليزية.</li></ol></div>'}`},
+home:()=>{const ns=novels();if(!R[toldTo])toldTo='';return `<h2>ما الذي يحدث في روايتك؟</h2><p class="soft">بالكتابة أو بالصوت، بأي لهجة وأي ترتيب. الحكاية منك، والسرد نعمل عليه معاً.</p>${note()}
+<div class="card"><textarea id="told" dir="auto" aria-label="ما الذي يحدث في روايتك؟" placeholder="مثلاً: ليلى واقفة بالمحطة، خايفة ترجع لبيت أهلها بعد سنين…">${esc(told)}</textarea><div class="row">${micB('told')}</div>
+${ns.length?`<div class="two"><label for="toldto">يُضاف إلى<select id="toldto"><option value="">رواية جديدة</option>${ns.map(n=>`<option value="${n.id}" ${n.id===toldTo?'selected':''}>${esc(n.title)}، كفصل جديد</option>`).join('')}</select></label><label for="ttitle">عنوان الفصل (اختياري)<input id="ttitle"></label></div>`:''}
+<div class="row"><button class="go" data-do="tell">تحويل إلى سرد</button><button data-do="tellq">أسئلة أولاً</button></div></div>
+${ns.length?`<div class="card"><h3>رواياتي</h3><ul class="list">${ns.map(n=>{const cs=chapters(n),p=cs.length?Math.round(cs.reduce((a,c)=>a+pct(c),0)/cs.length):0;return `<li><button class="open" data-do="novel" data-id="${n.id}"><b>${esc(n.title)}</b><span class="soft">الفصول: ${cs.length}، المعتمد ${p}%</span><span class="bar"><i style="width:${p}%"></i></span></button><button class="${armed===n.id?'del':'quiet'}" data-do="del" data-id="${n.id}">${armed===n.id?'تأكيد الحذف نهائياً':'حذف'}</button></li>`}).join('')}</ul></div>`:''}
+<details class="alt" ${draft?'open':''}><summary>عندي مسودة جاهزة (ملف Word أو نص)</summary><textarea id="draft" dir="auto" aria-label="نص المسودة" placeholder="لصق الرواية كاملة، أو بعض فصولها">${esc(draft)}</textarea>
+<div class="row"><button class="go" data-do="cut">تقسيم إلى فصول</button><label class="file">اختيار ملف Word<input type="file" id="file" accept=".docx,.txt,.md"></label><button class="quiet" data-do="sample">تجربة بنص مثال</button></div></details>`},
 cut:()=>`<h2>الفصول: ${cut.length}</h2><p class="soft">إذا كان التقسيم غير صحيح، يكفي وضع علامة # قبل عنوان كل فصل ثم إعادة التقسيم.</p>${note()}
 <div class="card"><ul class="list">${cut.map((c,i)=>`<li><input style="flex:1 1 180px;width:auto" aria-label="عنوان الفصل ${i+1}" id="t${i}" data-t="${i}" value="${esc(c.title)}"><span class="soft">${count(c.text)} كلمة</span>${i?`<button class="quiet" data-do="merge" data-i="${i}">دمج مع السابق</button>`:''}</li>`).join('')}</ul></div>
 <div class="card"><label for="ntitle">اسم الرواية<input id="ntitle"></label><div class="two"><label for="nadd">ما المسموح إضافته؟${sel('nadd',ADD,'atmos')}</label><label for="nlang">لغة السرد${sel('nlang',LANG,'same')}</label></div>
 <div class="row"><button class="go" data-do="build">إنشاء الورشة</button><button class="quiet" data-do="home">العودة إلى النص</button></div></div>`,
 novel:()=>{const n=N(),cs=chapters(n),bl=cs.flatMap(c=>c.blocks),p=bl.length?Math.round(bl.filter(b=>b.ok).length/bl.length*100):0;
 return `<h2>${esc(n.title)}</h2>${note()}<div class="tiles">${[['الفصول',cs.length,'--sage'],['الكلمات',cs.reduce((a,c)=>a+words(textOf(c)),0).toLocaleString('en'),'--sand'],['المعتمد',p+'%','--deep'],['المترجم',cs.filter(c=>c.en&&!c.stale).length,'--blue']].map(t=>`<div class="card"><i style="--c:var(${t[2]})"></i><span class="soft">${t[0]}</span><b>${t[1]}</b></div>`).join('')}</div>${readCard()}
-<div class="card"><h3>الفصول</h3><ul class="list">${cs.map(c=>`<li><button class="open" data-do="chapter" data-id="${c.id}"><b>${esc(c.title)}</b><span class="soft">${esc(c.sum||count(textOf(c))+' كلمة')}</span><span class="bar" role="img" aria-label="المعتمد ${pct(c)}%"><i style="width:${pct(c)}%"></i></span></button>${c.en?`<span class="tag ${c.stale?'w':''}">${c.stale?'الترجمة قديمة':'مترجم'}</span>`:pct(c)===100?'<span class="tag">معتمد</span>':''}</li>`).join('')}</ul></div>
+<div class="card"><div class="row"><h3>الفصول</h3><button class="sp" data-do="newch">فصل جديد بالحكي</button></div><ul class="list">${cs.map(c=>`<li><button class="open" data-do="chapter" data-id="${c.id}"><b>${esc(c.title)}</b><span class="soft">${esc(c.sum||count(textOf(c))+' كلمة')}</span><span class="bar" role="img" aria-label="المعتمد ${pct(c)}%"><i style="width:${pct(c)}%"></i></span></button>${c.en?`<span class="tag ${c.stale?'w':''}">${c.stale?'الترجمة قديمة':'مترجم'}</span>`:pct(c)===100?'<span class="tag">معتمد</span>':''}</li>`).join('')}</ul></div>
 ${dl?`<div class="row"><button data-do="docx">تنزيل الرواية Word</button>${cs.some(c=>c.en)?'<button data-do="docxen">تنزيل الترجمة الإنجليزية</button>':''}</div>`:''}`},
 memory:()=>{const n=N();return `<h2>ذاكرة الرواية</h2>${note()}${readCard()}${n.read?`
 ${n.review?`<div class="card"><h3>رأي في السرد</h3><p>${esc(n.review)}</p></div>`:''}
@@ -204,25 +238,25 @@ ${n.conflicts.length?`<div class="card"><h3>تناقضات تستحق المرا
 <div class="card"><label for="nvoice"><h3>صوتك في الكتابة</h3><textarea id="nvoice" data-n="voice">${esc(n.voice)}</textarea></label></div>
 <div class="card"><h3>الشخصيات</h3>${n.people.map((p,i)=>`<details><summary>${esc(p.name)}</summary><textarea id="p${i}" data-p="${i}" aria-label="${esc(p.name)}">${esc(p.info)}</textarea></details>`).join('')||'<p class="soft">لم تظهر شخصيات بعد.</p>'}</div>
 <div class="card"><label for="nfacts"><h3>حقائق يجب أن تبقى ثابتة</h3><textarea id="nfacts" data-n="facts">${esc(n.facts)}</textarea></label></div>
-${n.read>=n.order.length&&!busy?'<div><button class="quiet" data-do="read">إعادة القراءة من البداية</button></div>':''}`:''}`},
+${n.read>=readable(n)&&!busy?'<div><button class="quiet" data-do="read">إعادة القراءة من البداية</button></div>':''}`:''}`},
 opts:()=>{const n=N();return `<h2>الضبط</h2><div class="card"><label for="ntitle2">اسم الرواية<input id="ntitle2" data-n="title" value="${esc(n.title)}"></label><label for="nadd">ما المسموح إضافته؟${sel('nadd',ADD,n.add)}</label><label for="nlang">لغة السرد${sel('nlang',LANG,n.lang)}</label><label for="ndepth">مقدار التغيير${sel('ndepth',DEPTH,n.depth)}</label></div>
 <div class="card"><h3>التركيز في الصياغة</h3><div class="row">${goals(n)}</div></div>`},
 chapter:()=>{const n=N(),c=C(),b=B(),d=busy?'disabled':'',all=c.blocks.every(x=>x.ok),has=b.t.trim();return `${head(`المقطع ${bi+1} من ${c.blocks.length}`,1)}
 <div class="strip" role="group" aria-label="مقاطع الفصل">${c.blocks.map((x,i)=>`<button data-do="b" data-i="${i}" ${d} class="${i===bi?'now':''} ${x.ok?'ok':''} ${x.note?'n':''}" aria-label="المقطع ${i+1}${x.ok?'، معتمد':''}${x.note?'، عليه ملاحظة':''}" ${i===bi?'aria-current="true"':''}>${i+1}</button>`).join('')}</div>
 ${all&&!busy?'<p class="msg">كل مقاطع الفصل معتمدة، وهو جاهز للترجمة من تبويب «الإنجليزية».</p>':''}
-<div class="duo"><section class="card"><div class="row"><h3>نصك</h3>${b.ok?'<span class="tag sp">معتمد</span>':''}</div>
+<div class="duo"><section class="card">${b.told?`<h3>ما يحدث هنا، بكلامك</h3><textarea id="how" class="big" dir="auto" aria-label="ما يحدث هنا، بكلامك" ${d} placeholder="بالكتابة أو بالصوت، بأي لهجة وأي ترتيب">${esc(b.how||'')}</textarea><div class="row">${busy?'':micB('how')}</div><div class="row"><button data-do="keep" ${d}>اعتماد كلامي كما هو</button><button class="quiet" data-do="rm" ${d} ${c.blocks.length<2?'hidden':''}>حذف المقطع</button></div>`:`<div class="row"><h3>نصك</h3>${b.ok?'<span class="tag sp">معتمد</span>':''}</div>
 <textarea id="mine" dir="auto" aria-label="نص المقطع" ${d} placeholder="الكتابة هنا مباشرة، أو وصف ما يحدث في البطاقة الأخرى">${esc(b.t)}</textarea>
 <div class="row">${b.ok?'':`<button data-do="keep" ${d}>اعتماد نصي كما هو</button>`}<button class="quiet" data-do="add" ${d}>إضافة مقطع بعده</button>${b.o?'':`<button class="quiet" data-do="rm" ${d}>حذف المقطع</button>`}</div>
-${b.o&&b.o!==b.t?`<details><summary>النص الأصلي</summary><p class="prose" style="font-size:16px">${esc(b.o)}</p><button data-do="orig" ${d}>استرجاع الأصلي</button></details>`:''}</section>
-<section class="card">${note()}${busy?`${waiting()}<div class="prose" id="live" dir="auto">${esc(liveT)}</div>`:`${b.p?`<div class="row"><h3>الصياغة المقترحة</h3>${b.cut?'<span class="tag w sp">غير مكتملة</span>':''}</div><textarea id="prop" dir="auto" aria-label="الصياغة المقترحة">${esc(b.p)}</textarea><div class="row"><button class="go" data-do="accept">اعتماد هذه الصياغة</button><button class="quiet" data-do="toss">تجاهلها</button></div>`:`<h3>${has?'كيف نحكي هذا المقطع؟':'ماذا يحدث هنا؟'}</h3>`}
+${b.o&&b.o!==b.t?`<details><summary>النص الأصلي</summary><p class="prose" style="font-size:16px">${esc(b.o)}</p><button data-do="orig" ${d}>استرجاع الأصلي</button></details>`:''}`}${c.told?`<details><summary>ما حكيته في هذا الفصل</summary><p class="prose" style="font-size:16px">${esc(c.told)}</p></details>`:''}</section>
+<section class="card">${note()}${busy?`${waiting()}<div class="prose" id="live" dir="auto">${esc(liveT)}</div>`:`${b.p?`<div class="row"><h3>الصياغة المقترحة</h3>${b.cut?'<span class="tag w sp">غير مكتملة</span>':''}</div><textarea id="prop" dir="auto" aria-label="الصياغة المقترحة">${esc(b.p)}</textarea><div class="row"><button class="go" data-do="accept">اعتماد هذه الصياغة</button><button class="quiet" data-do="toss">تجاهلها</button></div>`:`<h3>${has||b.told?'كيف نسرده؟':'ماذا يحدث هنا؟'}</h3>`}
 ${b.note?`<p class="msg">${esc(b.note)}</p>`:''}
-${(b.qs||[]).map((q,i)=>`<label for="q${i}"><span style="color:var(--ink);font-size:16px">${esc(q.q)}</span><textarea id="q${i}" data-a="${i}" dir="auto">${esc(q.a)}</textarea></label>${q.options.length?`<div class="row">${q.options.map((o,j)=>`<button class="chip" data-do="opt" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`:''}`).join('')}
-<label for="how">${has?(b.p?'ما الذي يجب تغييره؟':'توجيه خاص (اختياري)'):'وصف المقطع'}<textarea id="how" dir="auto" placeholder="${has?'مثلاً: الحزن هنا مكتوم، ولا أحد يلاحظه':'ما يحدث، ومن حاضر، وما الشعور'}">${esc(b.how||'')}</textarea></label>
+${(b.qs||[]).map((q,i)=>`<label for="q${i}"><span style="color:var(--ink);font-size:16px">${esc(q.q)}</span><textarea id="q${i}" data-a="${i}" dir="auto">${esc(q.a)}</textarea></label><div class="row">${micB('q'+i)}</div>${q.options.length?`<div class="row">${q.options.map((o,j)=>`<button class="chip" data-do="opt" data-i="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`:''}`).join('')}
+${b.told?(b.p?`<label for="fix">ما الذي يجب تغييره؟<textarea id="fix" dir="auto" placeholder="مثلاً: الحزن هنا مكتوم، ولا أحد يلاحظه">${esc(b.fix||'')}</textarea></label><div class="row">${micB('fix')}</div>`:'<p class="soft">تُرتَّب حكايتك وتُكتب سرداً أدبياً، من دون إضافة أحداث. الأسئلة أولاً تساعد عندما يكون الشعور أعمق مما كُتب.</p>'):`<label for="how">${has?(b.p?'ما الذي يجب تغييره؟':'توجيه خاص (اختياري)'):'وصف المقطع'}<textarea id="how" dir="auto" placeholder="${has?'مثلاً: الحزن هنا مكتوم، ولا أحد يلاحظه':'ما يحدث، ومن حاضر، وما الشعور'}">${esc(b.how||'')}</textarea></label><div class="row">${micB('how')}</div>`}
 <div class="row"><button class="${b.p?'':'go'}" data-do="suggest">${b.p?'محاولة أخرى':'اقتراح صياغة'}</button><button data-do="inquire">أسئلة أولاً</button></div>
 <details><summary>خيارات الصياغة</summary><div class="row">${goals(n)}</div><label for="ndepth">مقدار التغيير${sel('ndepth',DEPTH,n.depth)}</label></details>`}</section></div>`},
-whole:()=>{const c=C();return `${head(`${count(textOf(c))} كلمة، المعتمد ${pct(c)}%`)}${note()}${busy?`<div class="card">${waiting()}</div>`:`<div class="card"><h3>رأي في سرد الفصل</h3>${c.overall?`<p>${esc(c.overall)}</p>`:'<p class="soft">يقرأ Claude الفصل ويضع ملاحظة على كل مقطع يحتاج إلى عمل.</p>'}<div><button data-do="diagnose">${c.overall?'ملاحظات جديدة':'ملاحظات على الفصل'}</button></div></div>`}
-<div class="card"><div class="prose" dir="auto">${esc(textOf(c))}</div><div><button data-do="copy">نسخ الفصل</button></div></div>`},
-en:()=>{const c=C(),fresh=c.en&&!c.stale;return `${head(c.en?(c.stale?'الترجمة قديمة':'مترجم'):'غير مترجم بعد')}${note()}${busy?`<div class="card">${waiting()}</div>`:`${fresh?'':`<div class="card"><p>${c.en?'تغيّر النص العربي بعد هذه الترجمة.':pct(c)<100?'بعض المقاطع لم تُعتمد بعد. الأفضل اعتمادها قبل الترجمة، والترجمة ممكنة الآن أيضاً.':'الفصل معتمد وجاهز للترجمة.'}</p><div><button class="go" data-do="translate">${c.en?'ترجمة من جديد':pct(c)<100?'ترجمة الفصل الآن':'ترجمة الفصل'}</button></div></div>`}
+whole:()=>{const c=C();return `${head(`${count(textOf(c))} كلمة، المعتمد ${pct(c)}%`)}${note()}${busy?`<div class="card">${waiting()}</div>`:!textOf(c)?'':`<div class="card"><h3>رأي في سرد الفصل</h3>${c.overall?`<p>${esc(c.overall)}</p>`:'<p class="soft">يقرأ Claude الفصل ويضع ملاحظة على كل مقطع يحتاج إلى عمل.</p>'}<div><button data-do="diagnose">${c.overall?'ملاحظات جديدة':'ملاحظات على الفصل'}</button></div></div>`}
+<div class="card"><label for="ctitle">عنوان الفصل<input id="ctitle" value="${esc(c.title)}"></label><div class="prose" dir="auto">${esc(textOf(c))||'لا يوجد نص معتمد بعد.'}</div><div><button data-do="copy">نسخ الفصل</button></div></div>`},
+en:()=>{const c=C();if(!textOf(c))return `${head('غير مترجم بعد')}<div class="card"><p>لا يوجد نص للترجمة بعد. البداية من تبويب «المقاطع».</p></div>`;const fresh=c.en&&!c.stale;return `${head(c.en?(c.stale?'الترجمة قديمة':'مترجم'):'غير مترجم بعد')}${note()}${busy?`<div class="card">${waiting()}</div>`:`${fresh?'':`<div class="card"><p>${c.en?'تغيّر النص العربي بعد هذه الترجمة.':pct(c)<100?'بعض المقاطع لم تُعتمد بعد. الأفضل اعتمادها قبل الترجمة، والترجمة ممكنة الآن أيضاً.':'الفصل معتمد وجاهز للترجمة.'}</p><div><button class="go" data-do="translate">${c.en?'ترجمة من جديد':pct(c)<100?'ترجمة الفصل الآن':'ترجمة الفصل'}</button></div></div>`}
 ${c.en?`<div class="card"><label for="entitle">العنوان بالإنجليزية<input id="entitle" dir="ltr" value="${esc(c.enTitle)}"></label><textarea id="en" dir="ltr" lang="en" aria-label="الترجمة الإنجليزية" style="max-height:none;font-size:17px">${esc(c.en)}</textarea><div class="row"><button data-do="copyen">نسخ الترجمة</button>${fresh?'<button class="quiet" data-do="translate">ترجمة من جديد</button>':''}</div></div>`:''}`}`}};
 const goals=n=>GOALS.map((g,i)=>`<button class="chip" data-do="goal" data-i="${i}" aria-pressed="${n.goals.includes(i)}">${g[0]}</button>`).join('');
 const inCh=()=>['chapter','whole','en'].includes(view);
@@ -230,8 +264,8 @@ function tabs(){const t=$('tabs');t.hidden=!N()||view==='cut';t.firstElementChil
 function draw(){
   if(view==='cut'&&!cut||view!=='home'&&view!=='cut'&&!N())view='home';if(inCh()&&C()?.nid!==nid)view='novel';
   if(view==='chapter')bi=Math.max(0,Math.min(bi,C().blocks.length-1));
-  const sx=app.querySelector('.strip')?.scrollLeft,open=[...app.querySelectorAll('details')].map(d=>d.open);app.className=view==='chapter'?'wide':'';app.innerHTML=V[view]();tabs();
-  if(app.dataset.v===view+cid+bi)app.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);app.dataset.v=view+cid+bi;
+  const sx=app.querySelector('.strip')?.scrollLeft,open=[...app.querySelectorAll('details')].map(d=>d.open);app.className=view==='chapter'?'wide':'';app.innerHTML=V[view]();tabs();micUI();
+  if(app.dataset.v===view+cid+bi)app.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]||d.open);app.dataset.v=view+cid+bi;
   const st=app.querySelector('.strip');if(st){st.scrollLeft=sx||0;const w=st.querySelector('.now'),a=w.getBoundingClientRect(),z=st.getBoundingClientRect();if(a.left<z.left||a.right>z.right)st.scrollLeft+=a.left-z.left-z.width/2}}
 function go(v){view=v;msg='';armed='';draw();scrollTo(0,0)}
 const halt=()=>ctl?.abort();
@@ -245,7 +279,7 @@ async function docx(en){const n=N(),cs=chapters(n).filter(c=>!en||c.en);
     const data=await D.Packer.toBlob(new D.Document({sections:[{children:kids}]}));await dl.save({filename:(n.title.replace(/[\\/:*?"<>|]/g,'').slice(0,70)||'novel')+(en?' - English':'')+'.docx',data})}
   catch(e){if(e?.code!=='declined'){msg='تعذّر حفظ الملف. يمكن نسخ كل فصل من صفحة قراءته.';draw()}}}
 const DO={
- home:()=>go('home'),sample:()=>{draft=SAMPLE;draw()},
+ home:()=>go('home'),mic:b=>{const id=b.dataset.mic;if(mic===id)micStop();else if(!mic)micStart(id);else micStop().then(()=>micStart(id))},tell:()=>tell(),tellq:()=>tell('ask'),newch:()=>{toldTo=nid;go('home');$('told').focus()},sample:()=>{draft=SAMPLE;draw()},
  cut:()=>{const x=split(draft);if(!x.length){msg='المطلوب لصق النص أو اختيار ملف أولاً.';draw();return}cut=x;go('cut')},
  merge:b=>{const i=+b.dataset.i;cut[i-1].text+='\n\n'+cut[i].text;cut.splice(i,1);const t=$('ntitle').value,a=$('nadd').value,l=$('nlang').value;draw();$('ntitle').value=t;$('nadd').value=a;$('nlang').value=l},
  build,novel:b=>{halt();nid=b.dataset.id;go('novel')},chapter:b=>{if(busy)return;if(cid!==b.dataset.id){cid=b.dataset.id;bi=Math.max(0,C().blocks.findIndex(x=>!x.ok))}go('chapter')},
@@ -253,28 +287,28 @@ const DO={
  read:()=>reading(),stop:halt,solved:b=>{N().conflicts.splice(b.dataset.i,1);save(N());draw()},
  b:b=>{bi=+b.dataset.i;go('chapter')},diagnose,inquire,suggest,translate,
  tab:b=>go(b.dataset.v),
- keep:()=>{B().ok=true;delete B().p;save(C());next()},
- accept:()=>{const b=B();b.t=b.p.trim();b.ok=true;delete b.p;delete b.cut;b.how='';changed(C());next()},
+ keep:()=>{if(B().told){const b=B();b.p=b.how;if(b.p?.trim())DO.accept();else{delete b.p;$('how').focus()}return}B().ok=true;delete B().p;save(C());next()},
+ accept:()=>{const b=B();if(b.told){const c=C(),x=passages(b.p.trim());x.forEach(y=>y.ok=true);if(b.how)c.told=((c.told?c.told+'\n\n':'')+b.how).slice(-20000);c.blocks.splice(bi,1,...x);bi+=x.length-1;changed(c);next();return}b.t=b.p.trim();b.ok=true;delete b.p;delete b.cut;b.how='';changed(C());next()},
  toss:()=>{delete B().p;save(C());draw()},orig:()=>{const b=B();b.t=b.o;b.ok=false;changed(C());draw()},
- add:()=>{C().blocks.splice(bi+1,0,{o:'',t:'',ok:false});save(C());bi++;go('chapter');$('how').focus()},
- rm:()=>{if(B().t.trim()&&armed!=='rm'){armed='rm';msg='في هذا المقطع نص. ضغطة ثانية على زر الحذف تحذفه نهائياً.';draw();return}C().blocks.splice(bi,1);changed(C());bi--;go('chapter')},
+ add:()=>{C().blocks.splice(bi+1,0,{o:'',t:'',ok:false,told:1});save(C());bi++;go('chapter');$('how').focus()},
+ rm:()=>{if((B().t+(B().told?B().how||'':'')).trim()&&armed!=='rm'){armed='rm';msg='في هذا المقطع نص. ضغطة ثانية على زر الحذف تحذفه نهائياً.';draw();return}C().blocks.splice(bi,1);changed(C());bi--;go('chapter')},
  goal:b=>{const n=N(),i=+b.dataset.i;n.goals=n.goals.includes(i)?n.goals.filter(x=>x!==i):[...n.goals,i];save(n);b.setAttribute('aria-pressed',n.goals.includes(i))},
  opt:b=>{const q=B().qs[b.dataset.i],t=$('q'+b.dataset.i);q.a=(q.a.trim()?q.a.trim()+'، ':'')+q.options[b.dataset.j];t.value=q.a;save(C())},
  copy:b=>copy(b,C().title+'\n\n'+textOf(C())),copyen:b=>copy(b,C().enTitle+'\n\n'+C().en),docx:()=>docx(false),docxen:()=>docx(true)};
-app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b&&!b.disabled)DO[b.dataset.do](b)});
-$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(inCh()||b.dataset.v==='home')halt();go(b.dataset.v)};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b||b.disabled)return;const f=()=>DO[b.dataset.do](b);if(mic&&!['mic','opt','goal'].includes(b.dataset.do))micStop().then(f);else f()});
+$('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(mic){micStop().then(()=>b.click());return}if(inCh()||b.dataset.v==='home')halt();go(b.dataset.v)};
 app.addEventListener('change',e=>{if(e.target.id==='file')readFile(e.target.files[0])});
 app.addEventListener('input',e=>{const t=e.target,d=t.dataset,v=t.value;
-  if(t.id==='draft')draft=v;else if(d.t)cut[d.t].title=v;else if(d.n&&view!=='cut'){N()[d.n]=v;save(N())}else if(d.p){N().people[d.p].info=v;save(N())}
+  if(t.id==='draft')draft=v;else if(t.id==='told')setTold(v);else if(t.id==='toldto')toldTo=v;else if(t.id==='fix'){B().fix=v;save(C())}else if(t.id==='ctitle'){C().title=v;save(C())}else if(d.t)cut[d.t].title=v;else if(d.n&&view!=='cut'){N()[d.n]=v;save(N())}else if(d.p){N().people[d.p].info=v;save(N())}
   else if(t.id==='mine'){B().t=v;B().ok=false;changed(C())}else if(t.id==='prop'){B().p=v;save(C())}else if(t.id==='how'){B().how=v;save(C())}else if(d.a){B().qs[d.a].a=v;save(C())}
   else if(t.id==='en'){C().en=v;save(C())}else if(t.id==='entitle'){C().enTitle=v;save(C())}});
 
 async function start(d){
   idb=await openIdb();for(const r of await tx('readonly',s=>s.getAll()).catch(()=>[])||[])R[r.id]=r;
-  if(d?.view){({view,nid,cid,bi,draft,cut}=d);for(const r of d.recs||[])if(!R[r.id]||r.updated>R[r.id].updated)R[r.id]=r}
+  if(d?.view){({view,nid,cid,bi,draft,cut}=d);told=d.told||told;toldTo=d.toldTo||'';for(const r of d.recs||[])if(!R[r.id]||r.updated>R[r.id].updated)R[r.id]=r}
   draw();if(view==='cut'&&d?.form)for(const k in d.form)$(k).value=d.form[k];connect()}
 const hot=window.claude?.hot;
-hot?.snapshot(()=>({view,nid,cid,bi,draft,cut,recs:JSON.parse(JSON.stringify([R[nid],R[cid]].filter(Boolean))),form:$('ntitle')?{ntitle:$('ntitle').value,nadd:$('nadd').value,nlang:$('nlang').value}:null}));
+hot?.snapshot(()=>({view,nid,cid,bi,draft,cut,told,toldTo,recs:JSON.parse(JSON.stringify([R[nid],R[cid]].filter(Boolean))),form:$('ntitle')?{ntitle:$('ntitle').value,nadd:$('nadd').value,nlang:$('nlang').value}:null}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script></body></html>
