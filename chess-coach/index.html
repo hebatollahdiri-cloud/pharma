@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess coach</title>
+<meta name="claude:search" content="A chess game against the computer that teaches as you play. Before every move it shows your chance to win, draw or lose, suggests the three best moves with reasons, and warns about threats. Tap a piece to see the winning chance of each square it can go to. After each move it grades what you played and lets you try again. Yellow page, violet board, a pawn mascot as coach. Also: chess trainer, chess tutor, learn chess.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc83d,#1a1740);--ink:light-dark(#1d1a3d,#fdf4df);--card:light-dark(#fffaf0,#2a2660);--soft:light-dark(#f3e6c8,#38337a);--mute:light-dark(#5a5470,#c2bce6);--line:#1d1a3d;--violet:#8b84f0;--red:light-dark(#d42a45,#ff8c9c);--good:light-dark(#0f7a5a,#6fe0b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0;padding:0}
+h1{font-size:32px;line-height:1.05;font-weight:800}
+h2{font-size:18px;line-height:1.25;font-weight:700}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #e8384f;outline-offset:2px}
+main{max-width:1160px;margin:auto;padding:18px 16px 40px;display:grid;gap:18px 28px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+header p{color:var(--ink);font-weight:500}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:8px 16px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700;box-shadow:0 3px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.hot{background:#e8384f;color:#fff}
+.play{width:100%;max-width:min(620px,calc(100vh - 170px));min-width:min(100%,340px);margin-inline:auto}
+#bar{display:flex;height:46px;border:3px solid light-dark(#1d1a3d,#8b84f0);border-radius:14px;overflow:hidden;margin-bottom:12px;color:#1d1a3d;font-weight:800;background:#fff}
+#bar div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:flex-basis .5s;flex:0 0 33%}
+#bar div:nth-child(1){background:#fff}#bar div:nth-child(2){background:#c9c4fa}#bar div:nth-child(3){background:#1d1a3d;color:#fff}
+#key{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;font-size:15px}
+.case{background:#1d1a3d;border-radius:22px;padding:14px 14px 28px 26px;box-shadow:0 8px 0 light-dark(#b97f00,#0d0b26)}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;user-select:none;-webkit-user-select:none}
+.sq{position:relative;aspect-ratio:1;background:#fff1d0;color:#1d1a3d;display:block}
+.sq.dk{background:var(--violet)}
+.sq.last{background:#ffd95e}.sq.dk.last{background:#e9b52e}
+.sq.sel{background:#5fd3b4!important}
+.sq.chk{background:#ff7d8d!important}
+.sq.mine{touch-action:none}
+.sq svg{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}
+.sq i{position:absolute;font:700 13px/1 Rubik,sans-serif;pointer-events:none;color:#c9c4fa}
+.sq .r{left:-17px;top:calc(50% - 6px)}.sq .f{bottom:-20px;left:0;right:0;text-align:center}
+.sq b{position:absolute;inset:auto 6% 6%;z-index:2;font-size:clamp(13px,2.1vw,15px);line-height:1.45;border-radius:7px;text-align:center;background:#fff;color:#1d1a3d;border:2px solid #1d1a3d;pointer-events:none}
+.sq b.ok{background:#5fd3b4}.sq b.bad{background:#e8384f;color:#fff}
+.sq b.dot{inset:36%;border-radius:50%;background:#1d1a3d;opacity:.55}
+.sq:focus-visible{outline-offset:-4px;z-index:3}
+#arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#ghost{position:fixed;z-index:20;pointer-events:none;margin:0}
+.coach{display:grid;gap:14px;align-content:start}
+.say{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start}
+.say>svg{width:76px}
+.bubble{position:relative;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:8px}
+.bubble:before{content:"";position:absolute;left:-11px;top:26px;width:16px;height:16px;background:var(--card);border:solid var(--line);border-width:0 0 3px 3px;transform:rotate(45deg)}
+.tag{font-weight:800;font-size:18px}
+.tag.mistake,.tag.blunder,.warn b{color:var(--red)}.tag.best,.tag.good{color:var(--good)}
+.box{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px}
+.note{color:var(--mute);font-size:15px}
+.tip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:start;padding:10px 12px;border-radius:12px;background:var(--soft);border:2px solid transparent;min-height:44px}
+.tip[aria-pressed=true]{border-color:var(--ink)}
+.tip strong{font-size:18px}.tip small{font-size:15px;font-weight:500;color:var(--mute);margin-left:4px}.tip em{font-style:normal;font-weight:800;font-size:18px}
+.tip span{grid-column:1/-1}
+#graph{display:flex;align-items:flex-end;gap:2px;height:84px;overflow-x:auto;border-bottom:2px solid var(--ink);background:linear-gradient(var(--mute),var(--mute)) 0 50%/100% 1px no-repeat}
+#graph button{flex:1 0 9px;max-width:26px;height:100%;display:flex;align-items:flex-end}
+#graph span{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--violet);min-height:3px}
+#graph .mistake span,#graph .blunder span{background:#e8384f}
+#graph [aria-current=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#moves{display:flex;flex-wrap:wrap;gap:2px 4px;max-height:150px;overflow:auto;align-items:center}
+#moves button{padding:4px 7px;border-radius:7px;font-weight:500;min-height:32px}
+#moves [aria-current=true]{background:var(--ink);color:var(--card)}
+#moves .mistake,#moves .blunder{color:var(--red);font-weight:700}
+#moves small{font-size:14px;color:var(--mute);margin-left:4px}
+dialog{border:3px solid #1d1a3d;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:#1d1a3dbb}
+form{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:700}
+select{min-height:46px;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--ink);background:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#promo .row button{width:78px;height:78px;border-radius:14px;background:var(--violet)}#promo svg{width:100%;height:100%}
+@media(min-width:680px){main{grid-template-columns:minmax(340px,1.15fr) minmax(290px,1fr)}header{grid-column:1/-1}.play{margin:0;position:sticky;top:12px;align-self:start}}
+@media(min-width:680px) and (max-width:900px){.say{grid-template-columns:minmax(0,1fr)}.say>svg{width:58px;margin-bottom:-20px;margin-left:14px}.bubble:before{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<main>
+  <header>
+    <div><h1>Chess coach</h1><p id="sub"></p></div>
+    <div class="tools">
+      <button class="btn hot" id="new">New game</button>
+      <button class="btn" id="undo">Undo</button>
+      <button class="btn" id="flip">Flip board</button>
+    </div>
+  </header>
+  <section class="play" aria-label="Board">
+    <div id="key"><span id="k1"></span><span>Draw</span><span id="k3"></span></div>
+    <div id="bar" role="img"><div></div><div></div><div></div></div>
+    <div class="case"><div id="board"></div></div>
+  </section>
+  <section class="coach" aria-label="Coach">
+    <div class="say">
+      <svg viewBox="0 0 76 92" aria-hidden="true"><path d="M10 82q28-9 56 0v8H10z" fill="#1d1a3d"/><path d="M27 38h22c0 18 6 26 13 42H14c7-16 13-24 13-42z" fill="#e8384f" stroke="#1d1a3d" stroke-width="3"/><path d="M38 40h11c0 17 6 25 11 39H44c2-14-6-24-6-39z" fill="#b01f38"/><circle cx="38" cy="24" r="20" fill="#e8384f" stroke="#1d1a3d" stroke-width="3"/><path d="M46 7a19 19 0 0 1 0 34c6-10 6-24 0-34z" fill="#b01f38"/><circle cx="31" cy="22" r="6" fill="#fff"/><circle cx="46" cy="22" r="6" fill="#fff"/><circle cx="33" cy="23" r="2.8" fill="#1d1a3d"/><circle cx="48" cy="23" r="2.8" fill="#1d1a3d"/><path d="M31 33q7 6 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M22 44q16 8 32 0" fill="none" stroke="#ffc83d" stroke-width="6" stroke-linecap="round"/></svg>
+      <div class="bubble" id="bubble" aria-live="polite"></div>
+    </div>
+    <div class="box" id="tips"></div>
+    <div class="box" id="log"><h2 id="gt"></h2><div id="graph"></div><div id="moves"></div></div>
+    <p class="note">Percentages are the computer’s estimate for two evenly matched club players. They are a guide, not a promise.</p>
+  </section>
+</main>
+<dialog id="setup" aria-labelledby="st"><form method="dialog" id="form">
+  <h2 id="st">New game</h2>
+  <label>Start from<select id="start"></select></label>
+  <label>Opponent<select id="level"><option value="0">Beginner computer</option><option value="1">Casual computer</option><option value="2">Club computer</option><option value="3">Strongest computer</option><option value="friend">A friend on this screen</option></select></label>
+  <label id="cl">You play<select id="color"><option value="1">White</option><option value="-1">Black</option><option value="0">Surprise me</option></select></label>
+  <label>Coaching<select id="hints"><option value="1">Guide me every move</option><option value="0">Only when I ask</option></select></label>
+  <div class="row"><button class="btn hot" value="go">Start game</button><button class="btn" value="no" formnovalidate>Keep playing</button></div>
+</form></dialog>
+<dialog id="promo" aria-label="Choose a piece"><h2>Turn your pawn into</h2><div class="row" style="margin-top:12px"></div></dialog>
+<script src="engine.js"></script>
+<script src="coach.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
